@@ -7,6 +7,8 @@ services:
       - .env
     environment:
       - APP_ROLE=web
+      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-changeme}@redis:6379/0
+      - REDIS_CACHE_URL=redis://:${REDIS_PASSWORD:-changeme}@redis:6379/1
     ports:
       - 8002:8002
     depends_on:
@@ -16,7 +18,7 @@ services:
   daily_task_db:
     image: postgres:15
     ports:
-      - 5432:5432
+      - "127.0.0.1:5432:5432"
     env_file:
       - .env
     volumes:
@@ -28,8 +30,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-changeme}"]
     restart: always
 
   celery:
@@ -39,7 +40,8 @@ services:
       - .env
     environment:
       - APP_ROLE=worker
-      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-changeme}@redis:6379/0
+      - REDIS_CACHE_URL=redis://:${REDIS_PASSWORD:-changeme}@redis:6379/1
     depends_on:
       - daily_task_db
       - redis
@@ -51,7 +53,8 @@ services:
       - .env
     environment:
       - APP_ROLE=beat
-      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-changeme}@redis:6379/0
+      - REDIS_CACHE_URL=redis://:${REDIS_PASSWORD:-changeme}@redis:6379/1
     depends_on:
       - daily_task_db
       - redis

@@ -25,9 +25,14 @@ COPY . /app/
 # Configura o Entrypoint
 COPY entrypoint.sh /usr/local/bin/
 
-# Remove caracteres invisíveis (\r) que quebram o script no Linux
-RUN sed -i 's/\r$//g' /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//g' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh \
+    && addgroup --system appgroup \
+    && adduser --system --ingroup appgroup appuser \
+    && mkdir -p /app/media/avatars /app/static /app/staticfiles \
+    && chown -R appuser:appgroup /app
+
+USER appuser
 
 EXPOSE 8002
 
