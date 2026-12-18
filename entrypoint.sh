@@ -28,10 +28,8 @@ case "$APP_ROLE" in
     echo "Coletando arquivos estáticos..."
     python manage.py collectstatic --noinput
 
-    echo "Ajustando permissões de mídia e estáticos..."
+    echo "Preparando diretórios de mídia e estáticos..."
     mkdir -p /app/media/avatars /app/static
-    chown -R root:root /app/media
-    chmod -R 755 /app/media
 
     echo "Iniciando servidor web na porta 8002..."
     exec gunicorn app.wsgi:application --bind 0.0.0.0:8002

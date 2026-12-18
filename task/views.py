@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
@@ -25,6 +27,8 @@ from .study_services import (
     stop_session,
     update_topic,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -63,8 +67,9 @@ class StartSessionView(LoginRequiredMixin, View):
             return JsonResponse(
                 {"error": str(e), "code": e.__class__.__name__}, status=400
             )
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+        except Exception:
+            logger.exception("Unexpected error in session view")
+            return JsonResponse({"error": "Erro interno do servidor."}, status=500)
 
 
 class PauseSessionView(LoginRequiredMixin, View):
@@ -74,8 +79,9 @@ class PauseSessionView(LoginRequiredMixin, View):
             return JsonResponse({"status": "paused", "session_id": session.id})
         except TimerPersistenceError as e:
             return JsonResponse({"error": str(e)}, status=400)
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+        except Exception:
+            logger.exception("Unexpected error in session view")
+            return JsonResponse({"error": "Erro interno do servidor."}, status=500)
 
 
 class ResumeSessionView(LoginRequiredMixin, View):
@@ -85,8 +91,9 @@ class ResumeSessionView(LoginRequiredMixin, View):
             return JsonResponse({"status": "resumed", "session_id": session.id})
         except TimerPersistenceError as e:
             return JsonResponse({"error": str(e)}, status=400)
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+        except Exception:
+            logger.exception("Unexpected error in session view")
+            return JsonResponse({"error": "Erro interno do servidor."}, status=500)
 
 
 class StopSessionView(LoginRequiredMixin, View):
@@ -102,8 +109,9 @@ class StopSessionView(LoginRequiredMixin, View):
             return JsonResponse({"status": "stopped", "session_id": session.id})
         except TimerPersistenceError as e:
             return JsonResponse({"error": str(e)}, status=400)
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+        except Exception:
+            logger.exception("Unexpected error in session view")
+            return JsonResponse({"error": "Erro interno do servidor."}, status=500)
 
 
 class CancelSessionView(LoginRequiredMixin, View):
@@ -113,8 +121,9 @@ class CancelSessionView(LoginRequiredMixin, View):
             return JsonResponse({"status": "cancelled"})
         except TimerPersistenceError as e:
             return JsonResponse({"error": str(e)}, status=400)
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+        except Exception:
+            logger.exception("Unexpected error in session view")
+            return JsonResponse({"error": "Erro interno do servidor."}, status=500)
 
 
 class TimerWidgetView(LoginRequiredMixin, TemplateView):
@@ -250,7 +259,7 @@ class WeeklyPlanGenerateView(LoginRequiredMixin, View):
 
     def post(self, request):
         cache_key = f"rate_limit_weekly_plan_{request.user.id}"
-        if cache.get(cache_key):
+        if not cache.add(cache_key, True, timeout=60):
             if request.headers.get("x-requested-with") == "XMLHttpRequest" or "application/json" in request.headers.get("Accept", ""):
                 return JsonResponse(
                     {
@@ -266,7 +275,6 @@ class WeeklyPlanGenerateView(LoginRequiredMixin, View):
             return redirect("dashboard")
 
         plan = generate_weekly_plan_with_ai(request.user, force_refresh=True)
-        cache.set(cache_key, True, timeout=60)
 
         if not plan:
             if request.headers.get("x-requested-with") == "XMLHttpRequest" or "application/json" in request.headers.get("Accept", ""):
@@ -315,7 +323,11 @@ class WeeklyPlanItemToggleView(LoginRequiredMixin, View):
             )
         except InvalidPlanItemError as e:
             return JsonResponse({"status": "error", "message": str(e)}, status=404)
-        except Exception as e:
-            return JsonResponse({"status": "error", "message": str(e)}, status=500)
+        except Exception:
+            logger.exception("Unexpected error toggling weekly plan item")
+            return JsonResponse(
+                {"status": "error", "message": "Erro interno do servidor."},
+                status=500,
+            )
 
 
