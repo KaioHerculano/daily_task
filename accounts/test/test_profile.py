@@ -95,6 +95,21 @@ class ProfileViewAndFormTest(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("daily_study_minutes_weekday", form.errors)
 
+    def test_profile_form_invalid_timezone(self):
+        form = UserProfileForm(
+            data={
+                "weekly_goal": 5,
+                "weekly_goal_hours": 15,
+                "daily_study_minutes_weekday": 60,
+                "daily_study_minutes_weekend": 60,
+                "preferred_study_time": "NIGHT",
+                "timezone": "Invalid/Zone",
+            },
+            instance=self.user.profile,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("timezone", form.errors)
+
     def test_profile_view_get(self):
         response = self.client.get(reverse("profile"))
         self.assertEqual(response.status_code, 200)
