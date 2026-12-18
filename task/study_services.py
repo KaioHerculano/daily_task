@@ -32,7 +32,7 @@ def start_session(user, topic_id, objective_text="", mode=StudySession.Mode.FREE
             is_active=True,
             completed_at__isnull=True,
         )
-    except Topic.DoesNotExist as exc:
+    except (Topic.DoesNotExist, ValueError, TypeError) as exc:
         raise InvalidTopicError("Topic not found.") from exc
     session = StudySession.objects.create(
         user=user,

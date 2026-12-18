@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import User
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Count
 from django.db.models.functions import TruncMonth
@@ -46,7 +46,16 @@ class DailyReminderLog(models.Model):
 class Subject(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="subjects")
     name = models.CharField(max_length=100)
-    color = models.CharField(max_length=7, default="#000000")
+    color = models.CharField(
+        max_length=7,
+        default="#000000",
+        validators=[
+            RegexValidator(
+                r"^#[0-9A-Fa-f]{6}$",
+                message="Informe uma cor hexadecimal valida (ex: #2563EB).",
+            )
+        ],
+    )
     is_active = models.BooleanField(default=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     completion_summary = models.TextField(blank=True)

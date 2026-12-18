@@ -230,8 +230,20 @@ def get_study_dashboard_context(user, request):
 
 def get_calendar_data(user, request):
     today = date.today()
-    month = int(request.GET.get("month", today.month))
-    year = int(request.GET.get("year", today.year))
+    try:
+        month = int(request.GET.get("month", today.month))
+    except (TypeError, ValueError):
+        month = today.month
+    if not 1 <= month <= 12:
+        month = today.month
+
+    try:
+        year = int(request.GET.get("year", today.year))
+    except (TypeError, ValueError):
+        year = today.year
+    if not 1900 <= year <= 2100:
+        year = today.year
+
     _, last_day = monthrange(year, month)
     days_in_month = [date(year, month, day) for day in range(1, last_day + 1)]
     leading_blank_days = (days_in_month[0].weekday() + 1) % 7
@@ -254,10 +266,21 @@ def get_calendar_data(user, request):
 
 def get_monthly_chart_data(user, request):
     today = date.today()
-    start_year = int(request.GET.get("start_year", today.year))
-    end_year = int(request.GET.get("end_year", today.year))
+    try:
+        start_year = int(request.GET.get("start_year", today.year))
+    except (TypeError, ValueError):
+        start_year = today.year
+    try:
+        end_year = int(request.GET.get("end_year", today.year))
+    except (TypeError, ValueError):
+        end_year = today.year
+
+    start_year = max(1900, min(2100, start_year))
+    end_year = max(1900, min(2100, end_year))
     if start_year > end_year:
         start_year, end_year = (end_year, start_year)
+    if end_year - start_year > 10:
+        start_year = end_year - 10
     studies = TaskDay.objects.get_monthly_study_counts(user, start_year, end_year)
     studies_dict = {entry["month"]: entry["total"] for entry in studies}
     all_months_in_range = []
