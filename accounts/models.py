@@ -1,6 +1,14 @@
+from zoneinfo import available_timezones
+
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
+
+def validate_iana_timezone(value):
+    if value not in available_timezones():
+        raise ValidationError("Fuso horario invalido.")
 
 
 class UserProfile(models.Model):
@@ -24,7 +32,11 @@ class UserProfile(models.Model):
         validators=[MinValueValidator(0), MaxValueValidator(1440)],
         verbose_name="Tempo Diário Fim de Semana (minutos)",
     )
-    timezone = models.CharField(max_length=50, default="UTC")
+    timezone = models.CharField(
+        max_length=50,
+        default="UTC",
+        validators=[validate_iana_timezone],
+    )
     preferred_study_time = models.CharField(
         max_length=10,
         choices=PreferredStudyTime.choices,

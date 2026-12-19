@@ -37,6 +37,26 @@ class SessionViewsTest(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.json())
 
+    def test_start_session_invalid_topic_id_returns_400(self):
+        response = self.client.post(
+            reverse("start_session"),
+            {"topic_id": "abc", "objective_text": "Study security"},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.json())
+
+    @patch("task.views.start_session")
+    def test_start_session_unexpected_error_does_not_leak_details(self, mock_start):
+        mock_start.side_effect = RuntimeError("secret-db-connection-string")
+        response = self.client.post(
+            reverse("start_session"),
+            {"topic_id": str(self.topic.id), "objective_text": "Study security"},
+        )
+        self.assertEqual(response.status_code, 500)
+        payload = response.json()
+        self.assertEqual(payload["error"], "Erro interno do servidor.")
+        self.assertNotIn("secret-db-connection-string", str(payload))
+
 
 class TopicViewsTest(TestCase):
     def setUp(self):
@@ -161,6 +181,20 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response2.status_code, 302)
         self.assertEqual(response2.url, reverse("dashboard"))
 
+    @patch("task.views.generate_weekly_plan_with_ai")
+    def test_generate_weekly_plan_acquires_rate_limit_before_ai_call(self, mock_generate):
+        cache_key = f"rate_limit_weekly_plan_{self.user.id}"
+
+        def check_cache_locked(*args, **kwargs):
+            self.assertTrue(cache.get(cache_key))
+            return MagicMock(id=99)
+
+        mock_generate.side_effect = check_cache_locked
+        response = self.client.post(
+            self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+        self.assertEqual(response.status_code, 200)
+
 
 class WeeklyPlanItemToggleViewTest(TestCase):
 
@@ -238,6 +272,16 @@ class WeeklyPlanItemToggleViewTest(TestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
+
+    @patch("task.views.services.toggle_plan_item_status")
+    def test_toggle_item_unexpected_error_does_not_leak_details(self, mock_toggle):
+        mock_toggle.side_effect = RuntimeError("internal-sql-details")
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 500)
+        payload = response.json()
+        self.assertEqual(payload["status"], "error")
+        self.assertEqual(payload["message"], "Erro interno do servidor.")
+        self.assertNotIn("internal-sql-details", str(payload))
 
 
 class DashboardWeeklyNotesViewTest(TestCase):
