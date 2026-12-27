@@ -25,7 +25,6 @@ Ao iniciar um plano, mova o arquivo correspondente de `backlog/` para `in_progre
 
 ### Backlog
 
-2. `02-reliability-celery-and-ai-resilience.md` - Observabilidade e resiliencia na integracao com IA, idempotencia e fan-out no Celery/Beat, controle de concorrencia em sessoes e consistencia de timezone.
 3. `03-task-app-modularization-and-solid.md` - Modularizacao interna do app `task` (Passo 1), desacoplamento de `HttpRequest` na camada de servicos, aplicacao de SOLID e eliminacao de codigo duplicado/morto.
 4. `04-open-source-standards-ci-and-tests.md` - Alinhamento de `.env.example`, `README.md`, `Makefile`, `pyproject.toml`, lint real no CI, elevacao de cobertura, testes faltantes e `LICENSE`.
 5. `05-mkdocs-documentation.md` - Documentacao completa do `daily_task` com MkDocs + Material, integrando guias, arquitetura e os planos de `docs/plans/`, com validacao no CI e deploy no GitHub Pages.
@@ -33,8 +32,9 @@ Ao iniciar um plano, mova o arquivo correspondente de `backlog/` para `in_progre
 
 ### Em Andamento (`in_progress`)
 
-1. `01-security-hardening-and-input-validation.md` - Hardening de producao, configuracoes HTTP/cookies, Docker/Compose, rate limit atomico, remocao de vazamento de erros e validacao de entradas.
+1. `02-reliability-celery-and-ai-resilience.md` - Observabilidade e resiliencia na integracao com IA, idempotencia e fan-out no Celery/Beat, controle de concorrencia em sessoes e consistencia de timezone.
 
 ### Concluidos (`completed`)
 
 - `01-weekly-planner.md` - Planejador Estrategico Semanal de Estudos (Weekly Notes).
+- `02-security-hardening-and-input-validation.md` - Hardening de producao, configuracoes HTTP/cookies, Docker/Compose, rate limit atomico, remocao de vazamento de erros e validacao de entradas.
