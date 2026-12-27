@@ -8,6 +8,18 @@ class AIProviderError(RuntimeError):
     pass
 
 
+def _strip_markdown_json_fence(content: str) -> str:
+    stripped = content.strip()
+    if stripped.startswith("```"):
+        lines = stripped.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        return "\n".join(lines).strip()
+    return stripped
+
+
 class OpenRouterProvider:
     def __init__(self, api_key, model, endpoint_url, site_url, app_name, timeout):
         self.api_key = api_key
@@ -56,8 +68,8 @@ class OpenRouterProvider:
             raise AIProviderError(f"AI provider request failed: {exc}") from exc
         try:
             content = data["choices"][0]["message"]["content"]
-            return json.loads(content)
-        except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+            return json.loads(_strip_markdown_json_fence(content))
+        except (KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError) as exc:
             raise AIProviderError("AI provider returned invalid JSON.") from exc
 
 
