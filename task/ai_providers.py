@@ -1,7 +1,13 @@
 import json
+import re
 from urllib import error, request
 
 from django.conf import settings
+
+MARKDOWN_FENCE_PATTERN = re.compile(
+    r"^```(?:[a-zA-Z0-9_-]+)?\s*\n?(.*?)\n?```$",
+    re.DOTALL,
+)
 
 
 class AIProviderError(RuntimeError):
@@ -10,14 +16,8 @@ class AIProviderError(RuntimeError):
 
 def _strip_markdown_json_fence(content: str) -> str:
     stripped = content.strip()
-    if stripped.startswith("```"):
-        lines = stripped.splitlines()
-        if lines and lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        return "\n".join(lines).strip()
-    return stripped
+    match = MARKDOWN_FENCE_PATTERN.match(stripped)
+    return match.group(1).strip() if match else stripped
 
 
 class OpenRouterProvider:
