@@ -68,6 +68,8 @@ task/
 - [ ] Dividir `task/ai_services.py` em:
   - `task/services/insights.py` (Study Insights)
   - `task/services/weekly_planner.py` (orquestracao do plano semanal, reutilizacao e fallback deterministico)
+- [ ] Refatorar `build_deterministic_weekly_plan` em `task/services/weekly_planner.py`: extrair constantes nomeadas (`MIN_SESSION_MINUTES`, `DEFAULT_WEEKDAY_MINUTES`, `MIN_HIGH_PRIORITY_BUDGET_MINUTES`) e helpers privados (`_resolve_day_budgets`, `_build_day_items`) para eliminar aninhamento de 3 niveis e duplicacao na construcao de itens.
+- [ ] Evitar consulta desnecessaria de `existing_plan` em `generate_weekly_plan_with_status` quando `force_refresh=True`.
 - [ ] Atualizar imports em `task/views`, `task/tasks.py`, `task/management/commands/generate_insights.py` e suites de teste.
 - Commits sugeridos:
   - `refactor(ai): organize providers and prompts under task/ai package with provider registry`
