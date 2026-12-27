@@ -29,6 +29,7 @@ Ao iniciar um plano, mova o arquivo correspondente de `backlog/` para `in_progre
 3. `03-task-app-modularization-and-solid.md` - Modularizacao interna do app `task` (Passo 1), desacoplamento de `HttpRequest` na camada de servicos, aplicacao de SOLID e eliminacao de codigo duplicado/morto.
 4. `04-open-source-standards-ci-and-tests.md` - Alinhamento de `.env.example`, `README.md`, `Makefile`, `pyproject.toml`, lint real no CI, elevacao de cobertura, testes faltantes e `LICENSE`.
 5. `05-mkdocs-documentation.md` - Documentacao completa do `daily_task` com MkDocs + Material, integrando guias, arquitetura e os planos de `docs/plans/`, com validacao no CI e deploy no GitHub Pages.
+6. `06-weekly-study-review-page.md` - Tela de resumo semanal detalhado e cumulativo (disponivel na segunda-feira) com historico de semanas anteriores, copia em Markdown e exportacao em PDF via ReportLab.
 
 ### Em Andamento (`in_progress`)
 
