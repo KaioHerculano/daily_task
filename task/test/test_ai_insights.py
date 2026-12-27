@@ -8,6 +8,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from faker import Faker
 
+from task.ai_providers import AIProviderError
 from task.ai_services import (
     build_weekly_study_payload,
     generate_weekly_insight_for_user,
@@ -87,18 +88,89 @@ class StudyInsightTest(TestCase):
 
         mock_generate.assert_called_once_with()
 
-    @patch("task.tasks.generate_weekly_insights")
-    def test_weekly_insight_task_uses_previous_week_reference(self, mock_generate):
+    @patch("task.tasks.generate_weekly_insight_for_user_task.delay")
+    def test_weekly_insight_task_enqueues_per_user_with_previous_week_reference(
+        self, mock_enqueue
+    ):
         from task.tasks import generate_weekly_study_insights
 
-        mock_generate.return_value = [MagicMock(), MagicMock()]
+        yesterday = timezone.now() - timedelta(days=1)
+        StudySession.objects.create(
+            user=self.user,
+            topic=self.topic,
+            objective_text="Review yesterday.",
+            objective_achieved=StudySession.ObjectiveAchieved.YES,
+            objective_result="Done.",
+            learning_note="Clear.",
+            start_time=yesterday,
+            end_time=yesterday + timedelta(hours=1),
+            status=StudySession.Status.COMPLETED,
+        )
 
         result = generate_weekly_study_insights()
 
-        self.assertEqual(result, 2)
-        mock_generate.assert_called_once_with(
-            reference_date=timezone.localdate() - timedelta(days=1)
+        self.assertEqual(result, 1)
+        expected_ref = (timezone.localdate() - timedelta(days=1)).isoformat()
+        mock_enqueue.assert_called_once_with(self.user.id, expected_ref)
+
+    @patch("task.tasks.generate_weekly_insight_for_user")
+    def test_weekly_insight_for_user_task_parses_iso_date(self, mock_generate):
+        from task.tasks import generate_weekly_insight_for_user_task
+
+        mock_insight = MagicMock(id=77)
+        mock_generate.return_value = mock_insight
+        ref_date = timezone.localdate() - timedelta(days=1)
+
+        result = generate_weekly_insight_for_user_task(
+            self.user.id, ref_date.isoformat()
         )
+
+        self.assertEqual(result, 77)
+        mock_generate.assert_called_once_with(self.user, reference_date=ref_date)
+
+    @override_settings(
+        AI_PROVIDER="openrouter",
+        AI_MODEL="test-model",
+        AI_APP_NAME="test-app",
+        AI_SITE_URL="http://testserver",
+        AI_REQUEST_TIMEOUT=30,
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_API_URL="http://provider.test",
+    )
+    @patch("task.ai_providers.request.urlopen")
+    def test_openrouter_strips_markdown_json_fence(self, mock_urlopen):
+        response = MagicMock()
+        response.read.return_value = json.dumps(
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "content": '```json\n{"summary": "Solid.", "strengths": null, "risks": [], "next_actions": ["Review"]}\n```'
+                        }
+                    }
+                ]
+            }
+        ).encode("utf-8")
+        mock_urlopen.return_value.__enter__.return_value = response
+
+        insight = generate_weekly_insight_for_user(self.user)
+
+        self.assertEqual(insight.summary, "Solid.")
+        self.assertEqual(insight.strengths, "")
+        self.assertEqual(insight.risks, "")
+        self.assertEqual(insight.next_actions, "Review")
+
+    @patch("task.ai_services.generate_insight_json")
+    def test_generate_weekly_insight_rejects_non_dict_or_empty_summary(
+        self, mock_insight_json
+    ):
+        mock_insight_json.return_value = ["invalid"]
+        with self.assertRaises(AIProviderError):
+            generate_weekly_insight_for_user(self.user)
+
+        mock_insight_json.return_value = {"summary": None}
+        with self.assertRaises(AIProviderError):
+            generate_weekly_insight_for_user(self.user)
 
     def test_ai_payload_includes_sessions_from_completed_topics(self):
         self.topic.completed_at = timezone.now()

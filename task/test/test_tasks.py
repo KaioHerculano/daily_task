@@ -1,5 +1,6 @@
 from datetime import timedelta
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth.models import User
 from django.core import mail
@@ -11,7 +12,9 @@ from accounts.models import UserProfile
 from task.models import DailyReminderLog, Subject, TaskDay, Topic, WeeklyPlan
 from task.services import get_streak_data, get_weekly_goal_data
 from task.tasks import (
+    generate_weekly_plan_for_user_task,
     generate_weekly_plans,
+    process_user_reminder,
     send_daily_reminders,
     send_weekly_plan_email,
 )
@@ -62,6 +65,19 @@ class DailyReminderTaskTest(TestCase):
         self.assertEqual(processed_count_2, 0)
         self.assertEqual(mock_process_reminder.call_count, 0)
 
+    def test_process_user_reminder_skips_when_taskday_exists_in_user_timezone(self):
+        self.user.profile.timezone = "Asia/Tokyo"
+        self.user.profile.save()
+        tokyo_today = timezone.localdate(timezone=ZoneInfo("Asia/Tokyo"))
+        TaskDay.objects.create(user=self.user, date=tokyo_today)
+
+        process_user_reminder(self.user.id)
+
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertFalse(
+            DailyReminderLog.objects.filter(user=self.user, date=tokyo_today).exists()
+        )
+
 
 class WeeklyPlanTaskTest(TestCase):
 
@@ -72,47 +88,57 @@ class WeeklyPlanTaskTest(TestCase):
         self.subject = Subject.objects.create(user=self.user, name="Software")
         self.topic = Topic.objects.create(subject=self.subject, name="Architecture")
 
-    @patch("task.tasks.send_weekly_plan_email.delay")
-    @patch("task.ai_services.generate_weekly_plan_with_ai")
-    def test_generate_weekly_plans_processes_active_users(
-        self, mock_generate, mock_send_email
-    ):
-        mock_generate.return_value = object()
-
-        inactive_user = User.objects.create_user(
+    @patch("task.tasks.generate_weekly_plan_for_user_task.delay")
+    def test_generate_weekly_plans_enqueues_active_users(self, mock_enqueue):
+        User.objects.create_user(
             username=fake.user_name(), email=fake.email(), password=fake.password()
         )
 
         count = generate_weekly_plans()
 
         self.assertEqual(count, 1)
-        mock_generate.assert_called_once_with(
-            self.user, week_start=None, force_refresh=False
+        mock_enqueue.assert_called_once_with(self.user.id, None)
+
+    @patch("task.tasks.send_weekly_plan_email.delay")
+    @patch("task.tasks.generate_weekly_plan_with_status")
+    def test_generate_weekly_plan_for_user_task_sends_email_only_when_created(
+        self, mock_generate, mock_send_email
+    ):
+        plan = WeeklyPlan.objects.create(
+            user=self.user,
+            week_start=timezone.localdate(),
+            week_end=timezone.localdate() + timedelta(days=6),
         )
+        mock_generate.return_value = (plan, True)
+
+        result_created = generate_weekly_plan_for_user_task(self.user.id)
+
+        self.assertTrue(result_created)
         mock_send_email.assert_called_once_with(
-            self.user.id, plan_id=None, status="success"
+            self.user.id, plan_id=plan.id, status="success"
         )
+
+        mock_send_email.reset_mock()
+        mock_generate.return_value = (plan, False)
+
+        result_existing = generate_weekly_plan_for_user_task(self.user.id)
+
+        self.assertFalse(result_existing)
+        mock_send_email.assert_not_called()
 
     @patch("task.tasks.send_weekly_plan_email.delay")
-    @patch("task.ai_services.generate_weekly_plan_with_ai")
-    def test_generate_weekly_plans_resilient_to_individual_failure(
+    @patch("task.tasks.generate_weekly_plan_with_status")
+    def test_generate_weekly_plan_for_user_task_sends_failure_email_on_error(
         self, mock_generate, mock_send_email
     ):
-        user2 = User.objects.create_user(
-            username=fake.user_name(), email=fake.email(), password=fake.password()
+        mock_generate.side_effect = RuntimeError("AI failure")
+
+        result = generate_weekly_plan_for_user_task(self.user.id)
+
+        self.assertFalse(result)
+        mock_send_email.assert_called_once_with(
+            self.user.id, plan_id=None, status="failure"
         )
-        subject2 = Subject.objects.create(user=user2, name="Math")
-        Topic.objects.create(subject=subject2, name="Algebra")
-
-        mock_generate.side_effect = [RuntimeError("AI failure"), object()]
-
-        count = generate_weekly_plans()
-
-        self.assertEqual(count, 1)
-        self.assertEqual(mock_generate.call_count, 2)
-        self.assertEqual(mock_send_email.call_count, 2)
-        mock_send_email.assert_any_call(self.user.id, plan_id=None, status="failure")
-        mock_send_email.assert_any_call(user2.id, plan_id=None, status="success")
 
     def test_send_weekly_plan_email_success(self):
         today = timezone.localdate()
