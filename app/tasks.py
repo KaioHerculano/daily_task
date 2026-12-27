@@ -1,4 +1,5 @@
 import logging
+import smtplib
 
 from celery import shared_task
 from django.core.mail import EmailMultiAlternatives
@@ -10,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 @shared_task(
     bind=True,
-    autoretry_for=(Exception,),
+    autoretry_for=(OSError, smtplib.SMTPException),
     retry_backoff=True,
     retry_kwargs={"max_retries": 3},
 )
