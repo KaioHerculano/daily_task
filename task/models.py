@@ -131,6 +131,15 @@ class StudySession(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(5)], null=True, blank=True
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(status__in=["IN_PROGRESS", "PAUSED"]),
+                name="unique_active_study_session_per_user",
+            )
+        ]
+
     def __str__(self):
         return f"Session {self.id} - {self.topic.name}"
 

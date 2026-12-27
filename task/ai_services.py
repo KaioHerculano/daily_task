@@ -56,7 +56,7 @@ def build_weekly_study_payload(user, week_start, week_end):
         {
             "subject": session.topic.subject.name,
             "topic": session.topic.name,
-            "date": session.start_time.date().isoformat(),
+            "date": timezone.localtime(session.start_time).date().isoformat(),
             "net_minutes": round(session.net_time.total_seconds() / 60),
             "objective": session.objective_text,
             "objective_achieved": session.objective_achieved,
