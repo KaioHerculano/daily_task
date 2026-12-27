@@ -1,7 +1,6 @@
-from datetime import date
-
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from .models import Subject, TaskDay, Topic
 
@@ -22,7 +21,7 @@ class TaskDayForm(forms.ModelForm):
 
     def clean_date(self):
         selected_date = self.cleaned_data.get("date")
-        if selected_date and selected_date < date.today():
+        if selected_date and selected_date < timezone.localdate():
             raise ValidationError(
                 "Você não pode marcar um dia de estudo em uma data que já passou.",
                 code="past_date",

@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 import json
+import logging
 
 from django.contrib.auth.models import User
 from django.db import models, transaction
 from django.utils import timezone
 
-from .ai_providers import get_ai_provider
+from .ai_providers import AIProviderError, get_ai_provider
 from .models import (
     StudyInsight,
     StudySession,
@@ -19,6 +20,16 @@ from .prompts.weekly_planner import (
     build_weekly_planner_prompt,
     validate_weekly_planner_response,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def _normalize_insight_field(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return "\n".join(str(item).strip() for item in value if item is not None and str(item).strip())
+    return str(value).strip()
 
 
 def get_week_bounds(reference_date=None):
@@ -45,7 +56,7 @@ def build_weekly_study_payload(user, week_start, week_end):
         {
             "subject": session.topic.subject.name,
             "topic": session.topic.name,
-            "date": session.start_time.date().isoformat(),
+            "date": timezone.localtime(session.start_time).date().isoformat(),
             "net_minutes": round(session.net_time.total_seconds() / 60),
             "objective": session.objective_text,
             "objective_achieved": session.objective_achieved,
@@ -101,15 +112,26 @@ def generate_weekly_insight_for_user(user, reference_date=None):
     payload = build_weekly_study_payload(user, week_start, week_end)
     prompt = build_insight_prompt(user, payload, week_start, week_end)
     insight_data = generate_insight_json(prompt)
+    if not isinstance(insight_data, dict):
+        raise AIProviderError("AI insight response must be a JSON object.")
+
+    summary = _normalize_insight_field(insight_data.get("summary"))
+    if not summary:
+        raise AIProviderError("AI insight response is missing a non-empty summary.")
+
+    strengths = _normalize_insight_field(insight_data.get("strengths"))
+    risks = _normalize_insight_field(insight_data.get("risks"))
+    next_actions = _normalize_insight_field(insight_data.get("next_actions"))
+
     insight, _ = StudyInsight.objects.update_or_create(
         user=user,
         week_start=week_start,
         week_end=week_end,
         defaults={
-            "summary": insight_data.get("summary", ""),
-            "strengths": insight_data.get("strengths", ""),
-            "risks": insight_data.get("risks", ""),
-            "next_actions": insight_data.get("next_actions", ""),
+            "summary": summary,
+            "strengths": strengths,
+            "risks": risks,
+            "next_actions": next_actions,
         },
     )
     return insight
@@ -330,7 +352,12 @@ def try_generate_with_ai(context):
         ]
         response_json = provider.generate_json(messages)
         return validate_weekly_planner_response(response_json, context.valid_topic_ids)
-    except Exception:
+    except (AIProviderError, ValueError) as exc:
+        logger.warning(
+            "Weekly planner AI generation failed for user_id=%s, falling back to deterministic plan: %s",
+            context.user.id,
+            exc,
+        )
         return None
 
 
@@ -356,22 +383,29 @@ def persist_weekly_plan(context, items_data):
         return plan
 
 
-def generate_weekly_plan_with_ai(user, week_start=None, force_refresh=False):
+def generate_weekly_plan_with_status(user, week_start=None, force_refresh=False):
     context = build_planner_context(user, week_start)
     if not context.has_topics:
-        return None
+        return None, False
 
     existing_plan = WeeklyPlan.objects.filter(
         user=user, week_start=context.week_start
     ).first()
     if existing_plan and existing_plan.items.exists() and not force_refresh:
-        return existing_plan
+        return existing_plan, False
 
     reused_plan = try_reuse_previous_plan(context, force_refresh)
     if reused_plan:
-        return reused_plan
+        return reused_plan, True
 
     items_data = try_generate_with_ai(context) or build_deterministic_weekly_plan(context)
-    return persist_weekly_plan(context, items_data)
+    return persist_weekly_plan(context, items_data), True
+
+
+def generate_weekly_plan_with_ai(user, week_start=None, force_refresh=False):
+    plan, _ = generate_weekly_plan_with_status(
+        user, week_start=week_start, force_refresh=force_refresh
+    )
+    return plan
 
 

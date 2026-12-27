@@ -1,5 +1,7 @@
 import logging
-from datetime import timedelta
+import smtplib
+from datetime import date, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from celery import shared_task
 from django.conf import settings
@@ -10,10 +12,34 @@ from django.utils import timezone
 
 from utils.security import mask_email
 
-from .ai_services import generate_weekly_insights
-from .models import DailyReminderLog, TaskDay, WeeklyPlan
+from .ai_providers import AIProviderError
+from .ai_services import (
+    generate_weekly_insight_for_user,
+    generate_weekly_plan_with_status,
+    get_week_bounds,
+)
+from .models import DailyReminderLog, StudySession, TaskDay, WeeklyPlan
 
 logger = logging.getLogger(__name__)
+
+
+def _get_user_localdate(user):
+    profile = getattr(user, "profile", None)
+    tz_name = getattr(profile, "timezone", "") if profile else ""
+    if tz_name:
+        try:
+            return timezone.localdate(timezone=ZoneInfo(tz_name))
+        except (ZoneInfoNotFoundError, ValueError):
+            pass
+    return timezone.localdate()
+
+
+def _parse_reference_date(reference_date):
+    if reference_date is None:
+        return None
+    if isinstance(reference_date, str):
+        return date.fromisoformat(reference_date)
+    return reference_date
 
 
 @shared_task
@@ -44,15 +70,21 @@ def send_daily_reminders():
 
 @shared_task(
     bind=True,
-    autoretry_for=(Exception,),
+    autoretry_for=(OSError, smtplib.SMTPException),
     retry_backoff=True,
     retry_kwargs={"max_retries": 3},
 )
 def process_user_reminder(self, user_id):
-    today = timezone.localdate()
     try:
-        user = User.objects.get(id=user_id)
+        user = User.objects.select_related("profile").get(id=user_id)
     except User.DoesNotExist:
+        return
+
+    if not user.email:
+        return
+
+    today = _get_user_localdate(user)
+    if TaskDay.objects.filter(user=user, date=today).exists():
         return
 
     log, created = DailyReminderLog.objects.get_or_create(user=user, date=today)
@@ -78,19 +110,81 @@ def process_user_reminder(self, user_id):
         raise
 
 
+@shared_task(
+    bind=True,
+    autoretry_for=(AIProviderError, OSError),
+    retry_backoff=True,
+    retry_kwargs={"max_retries": 3},
+)
+def generate_weekly_insight_for_user_task(self, user_id, reference_date=None):
+    try:
+        user = User.objects.get(id=user_id)
+    except User.DoesNotExist:
+        return None
+    parsed_date = _parse_reference_date(reference_date)
+    insight = generate_weekly_insight_for_user(user, reference_date=parsed_date)
+    return insight.id
+
+
 @shared_task
 def generate_weekly_study_insights():
     reference_date = timezone.localdate() - timedelta(days=1)
-    insights = generate_weekly_insights(reference_date=reference_date)
-    logger.info(f"[INSIGHTS] Insights semanais gerados: {len(insights)}")
-    return len(insights)
+    week_start, week_end = get_week_bounds(reference_date)
+    user_ids = list(
+        User.objects.filter(
+            study_sessions__start_time__date__gte=week_start,
+            study_sessions__start_time__date__lte=week_end,
+            study_sessions__status=StudySession.Status.COMPLETED,
+            study_sessions__end_time__isnull=False,
+        )
+        .values_list("id", flat=True)
+        .distinct()
+    )
+    ref_iso = reference_date.isoformat()
+    for user_id in user_ids:
+        generate_weekly_insight_for_user_task.delay(user_id, ref_iso)
+    logger.info(f"[INSIGHTS] Insights semanais enfileirados: {len(user_ids)}")
+    return len(user_ids)
+
+
+@shared_task(
+    bind=True,
+    autoretry_for=(OSError,),
+    retry_backoff=True,
+    retry_kwargs={"max_retries": 3},
+)
+def generate_weekly_plan_for_user_task(self, user_id, reference_date=None):
+    try:
+        user = User.objects.select_related("profile").get(id=user_id)
+    except User.DoesNotExist:
+        return False
+
+    parsed_date = _parse_reference_date(reference_date)
+    try:
+        plan, created = generate_weekly_plan_with_status(
+            user, week_start=parsed_date, force_refresh=False
+        )
+        if plan and created:
+            if user.email:
+                send_weekly_plan_email.delay(
+                    user.id, plan_id=getattr(plan, "id", None), status="success"
+                )
+            return True
+        if plan and not created:
+            return False
+        if user.email:
+            send_weekly_plan_email.delay(user.id, plan_id=None, status="failure")
+        return False
+    except Exception as exc:
+        logger.error(f"[PLANNER] Erro ao gerar plano para {user.username}: {exc}")
+        if user.email:
+            send_weekly_plan_email.delay(user.id, plan_id=None, status="failure")
+        return False
 
 
 @shared_task
 def generate_weekly_plans(reference_date=None):
-    from .ai_services import generate_weekly_plan_with_ai
-
-    users = (
+    user_ids = list(
         User.objects.filter(
             is_active=True,
             subjects__is_active=True,
@@ -98,38 +192,21 @@ def generate_weekly_plans(reference_date=None):
             subjects__topics__is_active=True,
             subjects__topics__completed_at__isnull=True,
         )
+        .values_list("id", flat=True)
         .distinct()
     )
-    generated_count = 0
-    for user in users:
-        try:
-            plan = generate_weekly_plan_with_ai(
-                user, week_start=reference_date, force_refresh=False
-            )
-            if plan:
-                generated_count += 1
-                if user.email:
-                    send_weekly_plan_email.delay(
-                        user.id, plan_id=getattr(plan, "id", None), status="success"
-                    )
-            elif user.email:
-                send_weekly_plan_email.delay(
-                    user.id, plan_id=None, status="failure"
-                )
-        except Exception as exc:
-            logger.error(f"[PLANNER] Erro ao gerar plano para {user.username}: {exc}")
-            if user.email:
-                send_weekly_plan_email.delay(
-                    user.id, plan_id=None, status="failure"
-                )
+    parsed_date = _parse_reference_date(reference_date)
+    ref_iso = parsed_date.isoformat() if parsed_date else None
+    for user_id in user_ids:
+        generate_weekly_plan_for_user_task.delay(user_id, ref_iso)
 
-    logger.info(f"[PLANNER] Planos semanais gerados: {generated_count}")
-    return generated_count
+    logger.info(f"[PLANNER] Planos semanais enfileirados: {len(user_ids)}")
+    return len(user_ids)
 
 
 @shared_task(
     bind=True,
-    autoretry_for=(Exception,),
+    autoretry_for=(OSError, smtplib.SMTPException),
     retry_backoff=True,
     retry_kwargs={"max_retries": 3},
 )

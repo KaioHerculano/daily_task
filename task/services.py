@@ -99,7 +99,7 @@ def get_weekly_goal_data(user):
 
 
 def get_weekly_chart_data(user):
-    today = date.today()
+    today = timezone.localdate()
     weekly_dates = [today - timedelta(days=i) for i in range(6, -1, -1)]
     studied_dates = set(
         TaskDay.objects.filter(user=user, date__gte=weekly_dates[0]).values_list(
@@ -229,7 +229,7 @@ def get_study_dashboard_context(user, request):
 
 
 def get_calendar_data(user, request):
-    today = date.today()
+    today = timezone.localdate()
     try:
         month = int(request.GET.get("month", today.month))
     except (TypeError, ValueError):
@@ -265,7 +265,7 @@ def get_calendar_data(user, request):
 
 
 def get_monthly_chart_data(user, request):
-    today = date.today()
+    today = timezone.localdate()
     try:
         start_year = int(request.GET.get("start_year", today.year))
     except (TypeError, ValueError):

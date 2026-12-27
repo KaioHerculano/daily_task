@@ -1,11 +1,23 @@
 import json
+import re
 from urllib import error, request
 
 from django.conf import settings
 
+MARKDOWN_FENCE_PATTERN = re.compile(
+    r"^```(?:[a-zA-Z0-9_-]+)?\s*\n?(.*?)\n?```$",
+    re.DOTALL,
+)
+
 
 class AIProviderError(RuntimeError):
     pass
+
+
+def _strip_markdown_json_fence(content: str) -> str:
+    stripped = content.strip()
+    match = MARKDOWN_FENCE_PATTERN.match(stripped)
+    return match.group(1).strip() if match else stripped
 
 
 class OpenRouterProvider:
@@ -56,8 +68,8 @@ class OpenRouterProvider:
             raise AIProviderError(f"AI provider request failed: {exc}") from exc
         try:
             content = data["choices"][0]["message"]["content"]
-            return json.loads(content)
-        except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+            return json.loads(_strip_markdown_json_fence(content))
+        except (KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError) as exc:
             raise AIProviderError("AI provider returned invalid JSON.") from exc
 
 

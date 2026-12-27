@@ -12,6 +12,7 @@ from task.ai_services import (
     build_planner_context,
     can_reuse_previous_plan,
     generate_weekly_plan_with_ai,
+    generate_weekly_plan_with_status,
     get_user_pending_topics,
     persist_weekly_plan,
     replicate_weekly_plan,
@@ -383,6 +384,33 @@ class WeeklyPlannerServiceTest(TestCase):
         self.assertGreater(plan.items.count(), 0)
         self.assertTrue(mock_urlopen.called)
 
+    @patch("task.ai_services.get_ai_provider")
+    def test_try_generate_with_ai_logs_warning_on_provider_error(self, mock_provider):
+        mock_provider.side_effect = RuntimeError("unexpected")
+        context = build_planner_context(self.user, self.week_start)
+        with self.assertRaises(RuntimeError):
+            try_generate_with_ai(context)
+
+        from task.ai_providers import AIProviderError
+
+        mock_provider.side_effect = AIProviderError("timeout")
+        with self.assertLogs("task.ai_services", level="WARNING") as cm:
+            result = try_generate_with_ai(context)
+        self.assertIsNone(result)
+        self.assertIn("falling back to deterministic plan", cm.output[0])
+
+    def test_generate_weekly_plan_with_status_distinguishes_created_and_existing(self):
+        with patch("task.ai_services.try_generate_with_ai", return_value=None):
+            plan, created = generate_weekly_plan_with_status(self.user, self.week_start)
+            self.assertIsNotNone(plan)
+            self.assertTrue(created)
+
+            existing_plan, created_again = generate_weekly_plan_with_status(
+                self.user, self.week_start
+            )
+            self.assertEqual(existing_plan.id, plan.id)
+            self.assertFalse(created_again)
+
     @override_settings(
         AI_PROVIDER="openrouter",
         AI_MODEL="test-model",
@@ -413,3 +441,30 @@ class WeeklyPlannerServiceTest(TestCase):
         self.assertIsNotNone(plan)
         self.assertGreater(plan.items.count(), 0)
         self.assertTrue(mock_urlopen.called)
+
+    @patch("task.ai_services.get_ai_provider")
+    def test_try_generate_with_ai_logs_warning_on_provider_error(self, mock_provider):
+        mock_provider.side_effect = RuntimeError("unexpected")
+        context = build_planner_context(self.user, self.week_start)
+        with self.assertRaises(RuntimeError):
+            try_generate_with_ai(context)
+
+        from task.ai_providers import AIProviderError
+
+        mock_provider.side_effect = AIProviderError("timeout")
+        with self.assertLogs("task.ai_services", level="WARNING") as cm:
+            result = try_generate_with_ai(context)
+        self.assertIsNone(result)
+        self.assertIn("falling back to deterministic plan", cm.output[0])
+
+    def test_generate_weekly_plan_with_status_distinguishes_created_and_existing(self):
+        with patch("task.ai_services.try_generate_with_ai", return_value=None):
+            plan, created = generate_weekly_plan_with_status(self.user, self.week_start)
+            self.assertIsNotNone(plan)
+            self.assertTrue(created)
+
+            existing_plan, created_again = generate_weekly_plan_with_status(
+                self.user, self.week_start
+            )
+            self.assertEqual(existing_plan.id, plan.id)
+            self.assertFalse(created_again)

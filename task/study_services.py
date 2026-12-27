@@ -1,4 +1,5 @@
-from django.db import transaction
+from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from .exceptions import (
@@ -16,77 +17,109 @@ def start_session(user, topic_id, objective_text="", mode=StudySession.Mode.FREE
     if not objective_text:
         raise JournalValidationError("Objective is required.")
 
-    active_session = StudySession.objects.filter(
-        user=user,
-        status__in=[StudySession.Status.IN_PROGRESS, StudySession.Status.PAUSED],
-    ).first()
-    if active_session:
-        raise ActiveSessionExistsError("User already has an active or paused session.")
-
     try:
-        topic = Topic.objects.get(
-            id=topic_id,
-            subject__user=user,
-            subject__is_active=True,
-            subject__completed_at__isnull=True,
-            is_active=True,
-            completed_at__isnull=True,
-        )
-    except (Topic.DoesNotExist, ValueError, TypeError) as exc:
-        raise InvalidTopicError("Topic not found.") from exc
-    session = StudySession.objects.create(
-        user=user,
-        topic=topic,
-        objective_text=objective_text,
-        mode=mode,
-        status=StudySession.Status.IN_PROGRESS,
-        start_time=timezone.now(),
-    )
-    return session
+        with transaction.atomic():
+            User.objects.select_for_update().filter(pk=user.pk).exists()
+            active_session = (
+                StudySession.objects.select_for_update()
+                .filter(
+                    user=user,
+                    status__in=[
+                        StudySession.Status.IN_PROGRESS,
+                        StudySession.Status.PAUSED,
+                    ],
+                )
+                .first()
+            )
+            if active_session:
+                raise ActiveSessionExistsError(
+                    "User already has an active or paused session."
+                )
+
+            try:
+                topic = Topic.objects.get(
+                    id=topic_id,
+                    subject__user=user,
+                    subject__is_active=True,
+                    subject__completed_at__isnull=True,
+                    is_active=True,
+                    completed_at__isnull=True,
+                )
+            except (Topic.DoesNotExist, ValueError, TypeError) as exc:
+                raise InvalidTopicError("Topic not found.") from exc
+
+            return StudySession.objects.create(
+                user=user,
+                topic=topic,
+                objective_text=objective_text,
+                mode=mode,
+                status=StudySession.Status.IN_PROGRESS,
+                start_time=timezone.now(),
+            )
+    except IntegrityError as exc:
+        raise ActiveSessionExistsError(
+            "User already has an active or paused session."
+        ) from exc
 
 
 def pause_session(user):
-    session = StudySession.objects.filter(
-        user=user,
-        status__in=[StudySession.Status.IN_PROGRESS, StudySession.Status.PAUSED],
-    ).first()
+    with transaction.atomic():
+        session = (
+            StudySession.objects.select_for_update()
+            .filter(
+                user=user,
+                status__in=[
+                    StudySession.Status.IN_PROGRESS,
+                    StudySession.Status.PAUSED,
+                ],
+            )
+            .first()
+        )
 
-    if not session:
-        raise SessionNotActiveError("No active session found.")
+        if not session:
+            raise SessionNotActiveError("No active session found.")
 
-    if session.status == StudySession.Status.PAUSED:
-        raise InvalidStateTransitionError("Session is already paused.")
+        if session.status == StudySession.Status.PAUSED:
+            raise InvalidStateTransitionError("Session is already paused.")
 
-    session.status = StudySession.Status.PAUSED
-    session.save()
+        session.status = StudySession.Status.PAUSED
+        session.save(update_fields=["status"])
 
-    SessionPause.objects.create(
-        session=session,
-        pause_start=timezone.now(),
-    )
-    return session
+        SessionPause.objects.create(
+            session=session,
+            pause_start=timezone.now(),
+        )
+        return session
 
 
 def resume_session(user):
-    session = StudySession.objects.filter(
-        user=user,
-        status__in=[StudySession.Status.IN_PROGRESS, StudySession.Status.PAUSED],
-    ).first()
+    with transaction.atomic():
+        session = (
+            StudySession.objects.select_for_update()
+            .filter(
+                user=user,
+                status__in=[
+                    StudySession.Status.IN_PROGRESS,
+                    StudySession.Status.PAUSED,
+                ],
+            )
+            .first()
+        )
 
-    if not session:
-        raise SessionNotActiveError("No active session found.")
+        if not session:
+            raise SessionNotActiveError("No active session found.")
 
-    if session.status == StudySession.Status.IN_PROGRESS:
-        raise InvalidStateTransitionError("Session is already in progress.")
+        if session.status == StudySession.Status.IN_PROGRESS:
+            raise InvalidStateTransitionError("Session is already in progress.")
 
-    active_pause = session.pauses.filter(pause_end__isnull=True).first()
-    if active_pause:
-        active_pause.pause_end = timezone.now()
-        active_pause.save()
+        active_pause = session.pauses.filter(pause_end__isnull=True).first()
+        if active_pause:
+            active_pause.pause_end = timezone.now()
+            active_pause.save(update_fields=["pause_end"])
 
-    session.status = StudySession.Status.IN_PROGRESS
-    session.save()
-    return session
+        session.status = StudySession.Status.IN_PROGRESS
+        session.save(update_fields=["status"])
+        return session
 
 
 def stop_session(

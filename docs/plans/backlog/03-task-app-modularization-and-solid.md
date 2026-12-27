@@ -23,6 +23,7 @@ task/
 │   ├── formatting.py
 │   ├── analytics.py
 │   ├── sessions.py
+│   ├── catalog.py
 │   ├── weekly_plan.py
 │   ├── insights.py
 │   └── dashboard.py
@@ -51,12 +52,15 @@ task/
   - `weekly_plan.py`: `toggle_plan_item_status`, `get_current_week_plan`, `create_weekly_plan`, `get_weekly_plan_context`.
   - `dashboard.py`: `get_delayed_topics`, `get_latest_insight`, `get_active_subjects_with_topics`, `get_active_study_session`, `get_study_dashboard_context`, `get_completed_studies_context`.
 - [ ] Desacoplar `HttpRequest` de `get_calendar_data` e `get_monthly_chart_data` (passando parametros tipados `month`, `year`, `start_year`, `end_year` extraidos pela view).
-- [ ] Mover `task/study_services.py` para `task/services/sessions.py`.
+- [ ] Dividir `task/study_services.py` em dois modulos coesos:
+  - `task/services/sessions.py`: ciclo de vida de `StudySession` (`start_session`, `pause_session`, `resume_session`, `stop_session`, `delete_active_session`), extraindo `ACTIVE_SESSION_STATUSES` e `_get_locked_active_session(user, required=True)` para eliminar repeticoes de query/lock.
+  - `task/services/catalog.py`: operacoes de `Subject` e `Topic` (`delete_topic`, `delete_subject`, `complete_topic`, `update_topic`, `complete_subject`).
+- [ ] Extrair helper compartilhado `_require_non_empty(value, message)` para remover validacoes manuais repetidas de texto obrigatorio em sessoes e catalogo.
 - [ ] Atualizar todos os imports em views, tasks e testes, removendo os antigos `task/services.py` e `task/study_services.py` ao final.
 - Commits sugeridos:
   - `refactor(task): split monolithic services.py into focused service modules`
   - `refactor(task): decouple HttpRequest from analytics service functions`
-  - `refactor(task): move study_services into task/services/sessions.py`
+  - `refactor(task): split study_services into sessions and catalog services with shared helpers`
 
 ### PR 2: Separacao de `task/ai/` e Servicos de IA (SRP e Open/Closed)
 - [ ] Mover `task/ai_providers.py` e `task/prompts/` para `task/ai/`.
@@ -64,6 +68,8 @@ task/
 - [ ] Dividir `task/ai_services.py` em:
   - `task/services/insights.py` (Study Insights)
   - `task/services/weekly_planner.py` (orquestracao do plano semanal, reutilizacao e fallback deterministico)
+- [ ] Refatorar `build_deterministic_weekly_plan` em `task/services/weekly_planner.py`: extrair constantes nomeadas (`MIN_SESSION_MINUTES`, `DEFAULT_WEEKDAY_MINUTES`, `MIN_HIGH_PRIORITY_BUDGET_MINUTES`) e helpers privados (`_resolve_day_budgets`, `_build_day_items`) para eliminar aninhamento de 3 niveis e duplicacao na construcao de itens.
+- [ ] Evitar consulta desnecessaria de `existing_plan` em `generate_weekly_plan_with_status` quando `force_refresh=True`.
 - [ ] Atualizar imports em `task/views`, `task/tasks.py`, `task/management/commands/generate_insights.py` e suites de teste.
 - Commits sugeridos:
   - `refactor(ai): organize providers and prompts under task/ai package with provider registry`
