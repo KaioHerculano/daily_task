@@ -6,7 +6,14 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from task.ai_services import (
+from task.ai.prompts.weekly_planner import (
+    PlannedItemDTO,
+    build_weekly_planner_prompt,
+    validate_weekly_planner_response,
+)
+from task.ai.providers import AIProviderError
+from task.models import Subject, Topic, WeeklyPlan, WeeklyPlanItem
+from task.services.weekly_planner import (
     PlannerContext,
     build_deterministic_weekly_plan,
     build_planner_context,
@@ -18,12 +25,6 @@ from task.ai_services import (
     replicate_weekly_plan,
     try_generate_with_ai,
     try_reuse_previous_plan,
-)
-from task.models import Subject, Topic, WeeklyPlan, WeeklyPlanItem
-from task.prompts.weekly_planner import (
-    PlannedItemDTO,
-    build_weekly_planner_prompt,
-    validate_weekly_planner_response,
 )
 
 
@@ -289,7 +290,7 @@ class WeeklyPlannerServiceTest(TestCase):
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_API_URL="http://provider.test",
     )
-    @patch("task.ai_providers.request.urlopen")
+    @patch("task.ai.providers.request.urlopen")
     def test_generate_weekly_plan_with_ai_success(self, mock_urlopen):
         mock_response = MagicMock()
         mock_response.read.return_value = json.dumps(
@@ -337,7 +338,7 @@ class WeeklyPlannerServiceTest(TestCase):
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_API_URL="http://provider.test",
     )
-    @patch("task.ai_providers.request.urlopen")
+    @patch("task.ai.providers.request.urlopen")
     def test_generate_weekly_plan_reaps_previous_plan_without_ai(self, mock_urlopen):
         prev_start = self.week_start - timedelta(days=7)
         prev_plan = WeeklyPlan.objects.create(
@@ -374,7 +375,7 @@ class WeeklyPlannerServiceTest(TestCase):
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_API_URL="http://provider.test",
     )
-    @patch("task.ai_providers.request.urlopen")
+    @patch("task.ai.providers.request.urlopen")
     def test_generate_weekly_plan_fallback_on_ai_error(self, mock_urlopen):
         mock_urlopen.side_effect = TimeoutError("Connection timed out")
 
@@ -383,33 +384,6 @@ class WeeklyPlannerServiceTest(TestCase):
         self.assertIsNotNone(plan)
         self.assertGreater(plan.items.count(), 0)
         self.assertTrue(mock_urlopen.called)
-
-    @patch("task.ai_services.get_ai_provider")
-    def test_try_generate_with_ai_logs_warning_on_provider_error(self, mock_provider):
-        mock_provider.side_effect = RuntimeError("unexpected")
-        context = build_planner_context(self.user, self.week_start)
-        with self.assertRaises(RuntimeError):
-            try_generate_with_ai(context)
-
-        from task.ai_providers import AIProviderError
-
-        mock_provider.side_effect = AIProviderError("timeout")
-        with self.assertLogs("task.ai_services", level="WARNING") as cm:
-            result = try_generate_with_ai(context)
-        self.assertIsNone(result)
-        self.assertIn("falling back to deterministic plan", cm.output[0])
-
-    def test_generate_weekly_plan_with_status_distinguishes_created_and_existing(self):
-        with patch("task.ai_services.try_generate_with_ai", return_value=None):
-            plan, created = generate_weekly_plan_with_status(self.user, self.week_start)
-            self.assertIsNotNone(plan)
-            self.assertTrue(created)
-
-            existing_plan, created_again = generate_weekly_plan_with_status(
-                self.user, self.week_start
-            )
-            self.assertEqual(existing_plan.id, plan.id)
-            self.assertFalse(created_again)
 
     @override_settings(
         AI_PROVIDER="openrouter",
@@ -420,7 +394,7 @@ class WeeklyPlannerServiceTest(TestCase):
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_API_URL="http://provider.test",
     )
-    @patch("task.ai_providers.request.urlopen")
+    @patch("task.ai.providers.request.urlopen")
     def test_generate_weekly_plan_fallback_on_invalid_json(self, mock_urlopen):
         mock_response = MagicMock()
         mock_response.read.return_value = json.dumps(
@@ -442,23 +416,21 @@ class WeeklyPlannerServiceTest(TestCase):
         self.assertGreater(plan.items.count(), 0)
         self.assertTrue(mock_urlopen.called)
 
-    @patch("task.ai_services.get_ai_provider")
+    @patch("task.services.weekly_planner.get_ai_provider")
     def test_try_generate_with_ai_logs_warning_on_provider_error(self, mock_provider):
         mock_provider.side_effect = RuntimeError("unexpected")
         context = build_planner_context(self.user, self.week_start)
         with self.assertRaises(RuntimeError):
             try_generate_with_ai(context)
 
-        from task.ai_providers import AIProviderError
-
         mock_provider.side_effect = AIProviderError("timeout")
-        with self.assertLogs("task.ai_services", level="WARNING") as cm:
+        with self.assertLogs("task.services.weekly_planner", level="WARNING") as cm:
             result = try_generate_with_ai(context)
         self.assertIsNone(result)
         self.assertIn("falling back to deterministic plan", cm.output[0])
 
     def test_generate_weekly_plan_with_status_distinguishes_created_and_existing(self):
-        with patch("task.ai_services.try_generate_with_ai", return_value=None):
+        with patch("task.services.weekly_planner.try_generate_with_ai", return_value=None):
             plan, created = generate_weekly_plan_with_status(self.user, self.week_start)
             self.assertIsNotNone(plan)
             self.assertTrue(created)

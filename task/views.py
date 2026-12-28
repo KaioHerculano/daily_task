@@ -11,7 +11,6 @@ from django.views.generic import TemplateView
 from django.views.generic.edit import CreateView
 
 from . import services
-from .ai_services import generate_weekly_plan_with_ai
 from .exceptions import InvalidPlanItemError, TimerPersistenceError
 from .forms import SubjectForm, TaskDayForm, TopicForm
 from .models import Subject, Topic
@@ -21,6 +20,7 @@ from .services import (
     delete_active_session,
     delete_subject,
     delete_topic,
+    generate_weekly_plan_with_ai,
     pause_session,
     resume_session,
     start_session,

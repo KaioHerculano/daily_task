@@ -22,6 +22,14 @@ from .dashboard import (
     get_study_dashboard_context,
 )
 from .formatting import format_duration_hours, format_duration_minutes
+from .insights import (
+    build_insight_prompt,
+    build_weekly_study_payload,
+    generate_insight_json,
+    generate_weekly_insight_for_user,
+    generate_weekly_insights,
+    get_week_bounds,
+)
 from .sessions import (
     ACTIVE_SESSION_STATUSES,
     delete_active_session,
@@ -36,9 +44,28 @@ from .weekly_plan import (
     get_weekly_plan_context,
     toggle_plan_item_status,
 )
+from .weekly_planner import (
+    PlannerContext,
+    build_deterministic_weekly_plan,
+    build_planner_context,
+    can_reuse_previous_plan,
+    generate_weekly_plan_with_ai,
+    generate_weekly_plan_with_status,
+    get_user_pending_topics,
+    persist_weekly_plan,
+    replicate_weekly_plan,
+    try_generate_with_ai,
+    try_reuse_previous_plan,
+)
 
 __all__ = [
     "ACTIVE_SESSION_STATUSES",
+    "PlannerContext",
+    "build_deterministic_weekly_plan",
+    "build_insight_prompt",
+    "build_planner_context",
+    "build_weekly_study_payload",
+    "can_reuse_previous_plan",
     "complete_subject",
     "complete_topic",
     "create_weekly_plan",
@@ -47,6 +74,11 @@ __all__ = [
     "delete_topic",
     "format_duration_hours",
     "format_duration_minutes",
+    "generate_insight_json",
+    "generate_weekly_insight_for_user",
+    "generate_weekly_insights",
+    "generate_weekly_plan_with_ai",
+    "generate_weekly_plan_with_status",
     "get_active_study_session",
     "get_active_subjects_with_topics",
     "get_calendar_data",
@@ -57,14 +89,20 @@ __all__ = [
     "get_monthly_chart_data",
     "get_streak_data",
     "get_study_dashboard_context",
+    "get_user_pending_topics",
+    "get_week_bounds",
     "get_weekly_chart_data",
     "get_weekly_goal_data",
     "get_weekly_net_time",
     "get_weekly_plan_context",
     "pause_session",
+    "persist_weekly_plan",
+    "replicate_weekly_plan",
     "resume_session",
     "start_session",
     "stop_session",
     "toggle_plan_item_status",
+    "try_generate_with_ai",
+    "try_reuse_previous_plan",
     "update_topic",
 ]

@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from task.ai_services import generate_weekly_insights
+from task.services import generate_weekly_insights
 
 
 class Command(BaseCommand):

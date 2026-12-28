@@ -119,4 +119,3 @@ def validate_weekly_planner_response(response_data, valid_topic_ids):
         raise ValueError("No valid plan items found in AI response.")
 
     return list(parsed_map.values())
-

@@ -12,8 +12,8 @@ from django.utils import timezone
 
 from utils.security import mask_email
 
-from .ai_providers import AIProviderError
-from .ai_services import (
+from .ai.providers import AIProviderError
+from .services import (
     generate_weekly_insight_for_user,
     generate_weekly_plan_with_status,
     get_week_bounds,
