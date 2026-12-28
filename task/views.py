@@ -15,7 +15,7 @@ from .ai_services import generate_weekly_plan_with_ai
 from .exceptions import InvalidPlanItemError, TimerPersistenceError
 from .forms import SubjectForm, TaskDayForm, TopicForm
 from .models import Subject, Topic
-from .study_services import (
+from .services import (
     complete_subject,
     complete_topic,
     delete_active_session,
@@ -37,7 +37,15 @@ class DashboardView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context.update(services.get_study_dashboard_context(user, self.request))
+        context.update(
+            services.get_study_dashboard_context(
+                user,
+                month=self.request.GET.get("month"),
+                year=self.request.GET.get("year"),
+                start_year=self.request.GET.get("start_year"),
+                end_year=self.request.GET.get("end_year"),
+            )
+        )
         context["form"] = TaskDayForm()
         context["subject_form"] = SubjectForm()
         context["topic_form"] = TopicForm(user=user)

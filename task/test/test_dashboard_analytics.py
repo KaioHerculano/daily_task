@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.db import connection
-from django.test import RequestFactory, TestCase
+from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -80,28 +80,24 @@ class DashboardAnalyticsTest(TestCase):
         self.assertLessEqual(len(queries), 18)
 
     def test_calendar_data_handles_invalid_query_params(self):
-        factory = RequestFactory()
         today = timezone.localdate()
-        request = factory.get("/?month=abc&year=99999")
-        data = get_calendar_data(self.user, request)
+        data = get_calendar_data(self.user, month="abc", year="99999")
         self.assertEqual(data["selected_month"], today.month)
         self.assertEqual(data["selected_year"], today.year)
 
-        request_out_of_range = factory.get("/?month=13&year=2025")
-        data_out_of_range = get_calendar_data(self.user, request_out_of_range)
+        data_out_of_range = get_calendar_data(self.user, month=13, year=2025)
         self.assertEqual(data_out_of_range["selected_month"], today.month)
         self.assertEqual(data_out_of_range["selected_year"], 2025)
 
     def test_monthly_chart_data_caps_year_range_and_handles_invalid_params(self):
-        factory = RequestFactory()
         today = timezone.localdate()
 
-        request_dos = factory.get("/?start_year=1&end_year=9999")
-        data_dos = get_monthly_chart_data(self.user, request_dos)
+        data_dos = get_monthly_chart_data(self.user, start_year=1, end_year=9999)
         self.assertLessEqual(len(data_dos["monthly_labels"]), 132)
         self.assertEqual(data_dos["end_year"] - data_dos["start_year"], 10)
 
-        request_invalid = factory.get("/?start_year=abc&end_year=xyz")
-        data_invalid = get_monthly_chart_data(self.user, request_invalid)
+        data_invalid = get_monthly_chart_data(
+            self.user, start_year="abc", end_year="xyz"
+        )
         self.assertEqual(data_invalid["start_year"], today.year)
         self.assertEqual(data_invalid["end_year"], today.year)

@@ -9,7 +9,7 @@ from django.utils import timezone
 from faker import Faker
 
 from task.models import StudySession, Subject, Topic, WeeklyPlan, WeeklyPlanItem
-from task.study_services import start_session
+from task.services import start_session
 
 fake = Faker()
 
