@@ -1,22 +1,22 @@
 <nav class="study-navbar navbar bg-body border-bottom sticky-top shadow-sm">
   <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
-    <a class="navbar-brand fw-semibold d-flex align-items-center gap-2 me-auto" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'landing' %}{% endif %}">
-      <i class="bi bi-graph-up-arrow text-primary"></i>
+    <a class="navbar-brand dt-display fw-bold d-inline-flex align-items-center gap-2 me-auto text-nowrap" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'landing' %}{% endif %}">
+      <span class="dt-brand-icon"><i class="bi bi-graph-up-arrow"></i></span>
       <span>Daily Task</span>
     </a>
 
     {% if user.is_authenticated %}
-      <a class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-2" href="{% url 'dashboard' %}">
+      <a class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex align-items-center gap-2" href="{% url 'dashboard' %}">
         <i class="bi bi-grid"></i>
         <span>Dashboard</span>
       </a>
 
-      <a class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-2" href="{% url 'completed_studies' %}">
+      <a class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex align-items-center gap-2" href="{% url 'completed_studies' %}">
         <i class="bi bi-archive"></i>
         <span>Concluídos</span>
       </a>
 
-      <a class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-2" href="{% url 'weekly_review' %}">
+      <a class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex align-items-center gap-2" href="{% url 'weekly_review' %}">
         <i class="bi bi-journal-text"></i>
         <span>Resumo Semanal</span>
       </a>
@@ -40,7 +40,7 @@
         </li>
         <li>
           <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="auto">
-            <i class="bi bi-circle-half me-2"></i> Automatico
+            <i class="bi bi-circle-half me-2"></i> Automático
           </button>
         </li>
       </ul>
@@ -58,11 +58,33 @@
           <span class="d-none d-md-inline">Sair</span>
         </button>
       </form>
+      <button class="btn btn-sm btn-outline-secondary d-inline-flex d-md-none align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNavLinks" aria-expanded="false" aria-controls="mobileNavLinks" aria-label="Abrir navegação">
+        <i class="bi bi-list"></i>
+      </button>
     {% else %}
       <a href="{% url 'login' %}" class="btn btn-sm btn-outline-secondary">Login</a>
       <a href="{% url 'register' %}" class="btn btn-sm btn-primary">Cadastrar</a>
     {% endif %}
   </div>
+
+  {% if user.is_authenticated %}
+    <div class="collapse w-100 d-md-none border-top mt-1 pt-2 pb-2" id="mobileNavLinks" style="border-color: var(--dt-border) !important;">
+      <div class="container d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-secondary flex-fill d-inline-flex align-items-center justify-content-center gap-1" href="{% url 'dashboard' %}">
+          <i class="bi bi-grid"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="btn btn-sm btn-outline-secondary flex-fill d-inline-flex align-items-center justify-content-center gap-1" href="{% url 'completed_studies' %}">
+          <i class="bi bi-archive"></i>
+          <span>Concluídos</span>
+        </a>
+        <a class="btn btn-sm btn-outline-secondary flex-fill d-inline-flex align-items-center justify-content-center gap-1" href="{% url 'weekly_review' %}">
+          <i class="bi bi-journal-text"></i>
+          <span>Resumo Semanal</span>
+        </a>
+      </div>
+    </div>
+  {% endif %}
 </nav>
 
 <script>

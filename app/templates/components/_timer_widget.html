@@ -1,10 +1,10 @@
 {% if active_session %}
 <div x-data="timerWidget({{ elapsed_seconds }}, '{{ active_session.status }}')">
-    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050; width: 300px;">
-        <div class="card shadow-lg border-{% if active_session.status == 'IN_PROGRESS' %}primary{% else %}warning{% endif %}">
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050; width: 310px;">
+        <div class="card shadow-lg border-{% if active_session.status == 'IN_PROGRESS' %}primary{% else %}warning{% endif %}" style="border-radius: 12px;">
             <div class="card-body">
-                <h6 class="card-subtitle mb-2 text-muted">{{ active_session.topic.name }}</h6>
-                <h3 class="card-title text-center mb-3 fw-bold" x-text="formattedTime">00:00:00</h3>
+                <h6 class="card-subtitle mb-2 text-muted text-truncate">{{ active_session.topic.name }}</h6>
+                <h3 class="card-title text-center mb-3 fw-bold dt-mono" x-text="formattedTime">00:00:00</h3>
 
                 <div class="d-flex justify-content-between">
                     <template x-if="status === 'IN_PROGRESS'">

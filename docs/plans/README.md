@@ -29,7 +29,7 @@ Nenhum plano no backlog no momento.
 
 ### Em Andamento (`in_progress`)
 
-Nenhum plano em andamento no momento.
+1. `09-design-system-unification.md` - Unificação do design system da landing page para toda a aplicação (base, navbar, autenticação, perfil e telas internas) mantendo modos Claro e Escuro.
 
 ### Concluidos (`completed`)
 

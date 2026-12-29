@@ -54,6 +54,8 @@ nav:
       - Contribuição: guides/contributing.md
   - Planos:
       - Índice de Planos: plans/README.md
+      - Em Andamento:
+          - Plano 09 - Unificação do Design System: plans/in_progress/09-design-system-unification.md
       - Concluídos:
           - Plano 01 - Planejador Semanal (Weekly Notes): plans/completed/01-weekly-planner.md
           - Plano 02 - Hardening de Segurança e Validação: plans/completed/02-security-hardening-and-input-validation.md
