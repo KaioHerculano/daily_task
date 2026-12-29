@@ -47,6 +47,11 @@ nav:
       - Modelo de Dados: architecture/data-model.md
       - Tarefas Assíncronas (Celery): architecture/async-jobs.md
       - Integração com IA: architecture/ai-integration.md
+  - Guias:
+      - Desenvolvimento: guides/development.md
+      - Testes: guides/testing.md
+      - Segurança: guides/security.md
+      - Contribuição: guides/contributing.md
   - Planos:
       - Índice de Planos: plans/README.md
       - Em Andamento:
