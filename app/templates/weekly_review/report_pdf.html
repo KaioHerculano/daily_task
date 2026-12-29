@@ -22,7 +22,7 @@
     body {
       font-family: DejaVu Sans, Arial, sans-serif;
       font-size: 10.5pt;
-      line-height: 1.72;
+      line-height: 1.75;
       color: #0f172a;
       margin: 0;
     }
@@ -30,7 +30,7 @@
     .header {
       border-bottom: 2px solid #2563eb;
       padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     .title {
@@ -44,39 +44,6 @@
       font-size: 9.5pt;
       color: #475569;
       margin: 0;
-    }
-
-    .kpi-strip {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-    }
-
-    .kpi-strip td {
-      padding: 8px 10px;
-      border-right: 1px solid #e2e8f0;
-      vertical-align: top;
-      width: 25%;
-    }
-
-    .kpi-strip td:last-child {
-      border-right: none;
-    }
-
-    .kpi-label {
-      font-size: 7.8pt;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 2px;
-    }
-
-    .kpi-value {
-      font-size: 10pt;
-      font-weight: 700;
-      color: #0f172a;
     }
 
     h2 {
@@ -102,27 +69,6 @@
       Período: {{ period_label }}{% if username %} | Usuário: {{ username }}{% endif %}
     </p>
   </div>
-
-  <table class="kpi-strip">
-    <tr>
-      <td>
-        <div class="kpi-label">Tempo na semana</div>
-        <div class="kpi-value">{{ executive_summary.total_duration_label }}</div>
-      </td>
-      <td>
-        <div class="kpi-label">Constância</div>
-        <div class="kpi-value">{{ executive_summary.study_days }} dia(s) · {{ executive_summary.completed_sessions }} sessão(ões)</div>
-      </td>
-      <td>
-        <div class="kpi-label">Entregas</div>
-        <div class="kpi-value">{{ deliveries.total_deliveries }} concluída(s)</div>
-      </td>
-      <td>
-        <div class="kpi-label">Acumulado geral</div>
-        <div class="kpi-value">{{ cumulative_all_time.total_duration_label }}</div>
-      </td>
-    </tr>
-  </table>
 
   <h2>Resumo da Semana</h2>
   <div class="prose">
