@@ -46,18 +46,15 @@ Disponibilizar uma tela dedicada de resumo semanal detalhado e cumulativo (`Week
   - `feat(weekly-review): add cumulative weekly aggregation and history service`
   - `feat(weekly-review): add plain markdown summary builder for quick copy`
 
-### PR 2: Tela de Resumo Semanal Cumulativo e Navegacao Historica
-- [ ] Criar `WeeklyReviewView` (`LoginRequiredMixin`, `TemplateView`) em `task/views.py` (ou `task/views/weekly_review.py`) e registrar a rota `/weekly-review/` (`name="weekly_review"`) em `task/urls.py`.
-- [ ] Criar template `app/templates/weekly_review.html` seguindo o layout Bootstrap/Tailwind e tema claro/escuro ja existentes no projeto:
-  - Cabecalho com periodo da semana selecionada (`DD/MM/YYYY - DD/MM/YYYY`), botoes de semana anterior/proxima, seletor de historico de semanas, botao de copiar resumo (clipboard) e botao de exportar PDF.
-  - Cards de metricas da semana selecionada e cards de metricas cumulativas.
-  - Secao de entregas concluidas (`Subject` e `Topic` com `completion_summary`).
-  - Secao de aprendizados e sessoes agrupadas por materia e topico (`objective_result`, `learning_note`, `next_step`).
-  - Secao de `StudyInsight` da semana e estado vazio amigavel quando nao houver registros.
-- [ ] Adicionar link de navegacao para `weekly_review` em `app/templates/components/_navbar.html` usando icone Bootstrap (`bi-*`).
+### PR 2: Tela de Resumo Semanal em Texto Corrido, Geracao IA Dedicada e Navegacao Historica
+- [x] Criar model dedicado `WeeklyStudyReview` (`task/models.py` + `0015_weeklystudyreview.py`) separado do `StudyInsight` do Dashboard.
+- [x] Criar `WeeklyReviewView` (`LoginRequiredMixin`, `TemplateView`) em `task/views/weekly_review.py` e registrar `/weekly-review/` (`name="weekly_review"`) em `task/urls.py`.
+- [x] Implementar geracao dedicada em `task/services/weekly_review.py` (`build_weekly_review_ai_prompt` e `generate_weekly_review_narrative`) exigindo texto corrido em portugues do Brasil (`pt-BR`) e tom impessoal, com fallback automatico em texto corrido (`narrative_fallback.txt`) quando nao houver sintese gerada por IA.
+- [x] Criar `WeeklyReviewGenerateSummaryView` (`/weekly-review/generate-summary/`) com rate limit de 60s via cache para gerar ou atualizar `WeeklyStudyReview` sob demanda sem vazar erros internos.
+- [x] Criar template `app/templates/weekly_review.html` com foco na leitura do texto corrido, cabecalho compacto de navegacao historica, botao de copiar texto, temas claro/escuro e detalhamento recolhivel de metricas, entregas e sessoes. (Botao de exportar PDF entra no PR 3.)
+- [x] Adicionar link de navegacao para `weekly_review` em `app/templates/components/_navbar.html` usando icone Bootstrap (`bi-*`).
 - Commits sugeridos:
-  - `feat(weekly-review): add WeeklyReviewView and route`
-  - `feat(ui): add cumulative weekly review page and navbar link`
+  - `feat(weekly-review): separate WeeklyStudyReview narrative model and view from dashboard insights`
 
 ### PR 3: Exportacao em PDF com ReportLab (Python Puro)
 - [ ] Adicionar `reportlab` as dependencias principais no `pyproject.toml` e atualizar `poetry.lock` (sem dependencias pesadas de sistema operacional no container Docker).

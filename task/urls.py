@@ -52,4 +52,14 @@ urlpatterns = [
         views.WeeklyPlanItemToggleView.as_view(),
         name="toggle_weekly_plan_item",
     ),
+    path(
+        "weekly-review/",
+        views.WeeklyReviewView.as_view(),
+        name="weekly_review",
+    ),
+    path(
+        "weekly-review/generate-summary/",
+        views.WeeklyReviewGenerateSummaryView.as_view(),
+        name="generate_weekly_review_summary",
+    ),
 ]

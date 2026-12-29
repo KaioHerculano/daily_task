@@ -1,3 +1,4 @@
+import json
 import re
 from collections import Counter
 from datetime import date, datetime, time, timedelta
@@ -7,7 +8,16 @@ from django.db.models.functions import Coalesce, TruncWeek
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from task.models import StudyInsight, StudySession, Subject, TaskDay, Topic, WeeklyPlan
+from task.ai.providers import AIProviderError, get_ai_provider
+from task.models import (
+    StudyInsight,
+    StudySession,
+    Subject,
+    TaskDay,
+    Topic,
+    WeeklyPlan,
+    WeeklyStudyReview,
+)
 from task.services.formatting import format_duration_minutes
 
 OBJECTIVE_ACHIEVED_LABELS = {
@@ -80,6 +90,9 @@ def get_available_review_weeks(user) -> list[dict]:
         ),
         WeeklyPlan.objects.filter(user=user).annotate(week=TruncWeek("week_start")),
         StudyInsight.objects.filter(user=user).annotate(week=TruncWeek("week_start")),
+        WeeklyStudyReview.objects.filter(user=user).annotate(
+            week=TruncWeek("week_start")
+        ),
     ]
 
     week_starts = {
@@ -342,6 +355,132 @@ def _build_cumulative_snapshots(
     return cumulative_until_week, cumulative_all_time
 
 
+def _build_narrative_summary(
+    saved_review: WeeklyStudyReview | None, review_context: dict
+) -> tuple[str, str]:
+    if saved_review and saved_review.narrative_summary.strip():
+        return saved_review.narrative_summary.strip(), "ai"
+    if review_context.get("has_activity"):
+        rendered = render_to_string(
+            "weekly_review/narrative_fallback.txt", review_context
+        )
+        return re.sub(r"\n{3,}", "\n\n", rendered).strip(), "fallback"
+    return "", "empty"
+
+
+def build_weekly_review_ai_prompt(user, review_context: dict) -> str:
+    diary_payload = [
+        {
+            "subject": subject["subject_name"],
+            "duration": subject["total_duration_label"],
+            "topics": [
+                {
+                    "topic": topic["topic_name"],
+                    "duration": topic["total_duration_label"],
+                    "sessions": [
+                        {
+                            "date": session["date"].isoformat(),
+                            "objective": session["objective_text"],
+                            "achieved": session["objective_achieved_label"],
+                            "duration": session["net_duration_label"],
+                            "result": session["objective_result"],
+                            "learning_note": session["learning_note"],
+                            "next_step": session["next_step"],
+                        }
+                        for session in topic["sessions"]
+                    ],
+                }
+                for topic in subject["topics"]
+            ],
+        }
+        for subject in review_context["study_diary"]
+    ]
+    payload = {
+        "role": "weekly_study_chronicler",
+        "language": "pt-BR",
+        "tone": "impersonal",
+        "student": user.username,
+        "period": review_context["period_label"],
+        "executive_summary": review_context["executive_summary"],
+        "weekly_plan": review_context["weekly_plan_summary"],
+        "deliveries": {
+            "completed_subjects": [
+                {
+                    "name": s["name"],
+                    "completion_summary": s["completion_summary"],
+                }
+                for s in review_context["deliveries"]["completed_subjects"]
+            ],
+            "completed_topics": [
+                {
+                    "subject_name": t["subject_name"],
+                    "name": t["name"],
+                    "completion_summary": t["completion_summary"],
+                }
+                for t in review_context["deliveries"]["completed_topics"]
+            ],
+        },
+        "study_diary": diary_payload,
+        "cumulative_until_week": review_context["cumulative_until_week"],
+        "response_schema": {
+            "narrative_summary": "string",
+        },
+    }
+    return json.dumps(payload, ensure_ascii=False)
+
+
+def generate_weekly_review_narrative(
+    user, week_start: date | None = None
+) -> WeeklyStudyReview:
+    target_week_start = (
+        normalize_week_start(week_start)
+        if week_start is not None
+        else get_default_review_week_start()
+    )
+    review_context = get_weekly_review_context(
+        user, week_param=target_week_start.isoformat()
+    )
+    prompt = build_weekly_review_ai_prompt(user, review_context)
+    system_prompt = (
+        "Responda apenas com JSON válido no schema solicitado "
+        "({'narrative_summary': '...'}). "
+        "O texto DEVE ser escrito obrigatoriamente em português do Brasil "
+        "(pt-BR), com acentuação correta e em tom impessoal (sem usar primeira "
+        "pessoa), mesmo quando nomes de matérias, tópicos ou termos técnicos "
+        "estiverem em inglês. "
+        "No campo 'narrative_summary', redija um resumo detalhado em texto "
+        "corrido de 3 a 5 parágrafos coesos separados por linha em branco, sem "
+        "listas com marcadores e sem títulos Markdown, consolidando tudo o que "
+        "foi estudado na semana (matérias, tópicos, resultados e aprendizados), "
+        "as entregas concluídas, o andamento frente ao plano semanal e os "
+        "próximos passos registrados."
+    )
+    response_data = get_ai_provider().generate_json(
+        [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt},
+        ]
+    )
+    if not isinstance(response_data, dict):
+        raise AIProviderError("AI weekly review response must be a JSON object.")
+
+    narrative = str(response_data.get("narrative_summary") or "").strip()
+    if not narrative:
+        raise AIProviderError(
+            "AI weekly review response is missing a non-empty narrative_summary."
+        )
+
+    review, _ = WeeklyStudyReview.objects.update_or_create(
+        user=user,
+        week_start=review_context["week_start"],
+        defaults={
+            "week_end": review_context["week_end"],
+            "narrative_summary": narrative,
+        },
+    )
+    return review
+
+
 def build_weekly_review_markdown(review_context: dict) -> str:
     rendered = render_to_string("weekly_review/summary.md", review_context)
     return re.sub(r"\n{3,}", "\n\n", rendered).strip()
@@ -379,6 +518,11 @@ def get_weekly_review_context(
     deliveries = _build_deliveries(user, start_dt, end_dt)
     study_diary = _build_study_diary(week_sessions)
     insight = _build_insight_summary(user, week_start)
+    saved_review = (
+        WeeklyStudyReview.objects.filter(user=user, week_start=week_start)
+        .only("narrative_summary")
+        .first()
+    )
     cumulative_until_week, cumulative_all_time = _build_cumulative_snapshots(
         user, end_dt=end_dt, week_end=week_end
     )
@@ -390,6 +534,7 @@ def get_weekly_review_context(
         or weekly_plan_summary["has_plan"]
         or deliveries["total_deliveries"] > 0
         or insight is not None
+        or saved_review is not None
     )
 
     context = {
@@ -409,5 +554,10 @@ def get_weekly_review_context(
         "cumulative_until_week": cumulative_until_week,
         "cumulative_all_time": cumulative_all_time,
     }
+    narrative_summary, narrative_source = _build_narrative_summary(
+        saved_review, context
+    )
+    context["narrative_summary"] = narrative_summary
+    context["narrative_source"] = narrative_source
     context["markdown_summary"] = build_weekly_review_markdown(context)
     return context
