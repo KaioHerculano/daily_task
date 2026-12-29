@@ -1,9 +1,14 @@
+import json
 from datetime import date, datetime, time
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils import timezone
 
+from task.ai.providers import AIProviderError
 from task.models import (
     SessionPause,
     StudyInsight,
@@ -15,7 +20,9 @@ from task.models import (
     WeeklyPlanItem,
 )
 from task.services import (
+    build_insight_prompt,
     build_weekly_review_markdown,
+    generate_insight_json,
     get_available_review_weeks,
     get_weekly_review_context,
     parse_review_week_param,
@@ -266,3 +273,167 @@ class WeeklyReviewServiceTest(TestCase):
         self.assertIn(
             "Nenhuma sessão concluída nesta semana.", context["markdown_summary"]
         )
+
+
+class WeeklyReviewViewAndInsightTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username="view_review_user", password="password123"
+        )
+        self.other_user = User.objects.create_user(
+            username="other_view_user", password="password123"
+        )
+        self.week_start = date(2026, 12, 21)
+        self.subject = Subject.objects.create(
+            user=self.user,
+            name="Django",
+            color="#2563EB",
+            is_active=False,
+            completed_at=_aware_dt(date(2026, 12, 24), 17, 0),
+            completion_summary="Views e serviços concluídos.",
+        )
+        self.topic = Topic.objects.create(
+            subject=self.subject,
+            name="Class Based Views",
+            priority=Topic.Priority.HIGH,
+        )
+        StudySession.objects.create(
+            user=self.user,
+            topic=self.topic,
+            objective_text="Criar WeeklyReviewView",
+            objective_achieved=StudySession.ObjectiveAchieved.YES,
+            learning_note="TemplateView simplifica o contexto.",
+            next_step="Adicionar exportação em PDF.",
+            status=StudySession.Status.COMPLETED,
+            start_time=_aware_dt(date(2026, 12, 22), 10, 0),
+            end_time=_aware_dt(date(2026, 12, 22), 11, 0),
+        )
+        other_subject = Subject.objects.create(
+            user=self.other_user, name="Segredo", color="#000000"
+        )
+        other_topic = Topic.objects.create(subject=other_subject, name="Privado")
+        StudySession.objects.create(
+            user=self.other_user,
+            topic=other_topic,
+            objective_text="Sessão confidencial",
+            status=StudySession.Status.COMPLETED,
+            start_time=_aware_dt(date(2026, 12, 22), 10, 0),
+            end_time=_aware_dt(date(2026, 12, 22), 11, 0),
+        )
+
+    def test_weekly_review_view_requires_login(self):
+        response = self.client.get(reverse("weekly_review"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
+
+    def test_weekly_review_view_renders_and_isolates_user(self):
+        self.client.force_login(self.user)
+        response = self.client.get(
+            f"{reverse('weekly_review')}?week={self.week_start.isoformat()}"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "21/12/2026 - 27/12/2026")
+        self.assertContains(response, "Criar WeeklyReviewView")
+        self.assertContains(response, "Views e serviços concluídos.")
+        self.assertNotContains(response, "Sessão confidencial")
+
+    def test_build_insight_prompt_and_system_prompt_require_pt_br(self):
+        prompt = build_insight_prompt(
+            self.user,
+            payload=[{"topic": "Class Based Views"}],
+            week_start=self.week_start,
+            week_end=date(2026, 12, 27),
+            deliveries={
+                "completed_subjects": [
+                    {"name": "Django", "completion_summary": "Tudo concluído."}
+                ],
+                "completed_topics": [],
+            },
+            weekly_plan_summary={
+                "has_plan": True,
+                "planned_items": 3,
+                "completed_items": 2,
+                "planned_minutes": 180,
+                "completed_minutes": 120,
+                "completion_rate": 67,
+            },
+        )
+        parsed = json.loads(prompt)
+        self.assertEqual(parsed["language"], "pt-BR")
+        self.assertEqual(
+            parsed["deliveries"]["completed_subjects"][0]["name"], "Django"
+        )
+        self.assertEqual(parsed["weekly_plan"]["completion_rate"], 67)
+
+        with patch("task.services.insights.get_ai_provider") as mock_get_provider:
+            mock_get_provider.return_value.generate_json.return_value = {
+                "summary": "ok"
+            }
+            generate_insight_json(prompt)
+            messages_sent = mock_get_provider.return_value.generate_json.call_args[0][0]
+            self.assertIn(
+                "obrigatoriamente em português do Brasil", messages_sent[0]["content"]
+            )
+
+    @override_settings(
+        AI_PROVIDER="openrouter",
+        AI_MODEL="test-model",
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_API_URL="http://provider.test",
+    )
+    @patch("task.ai.providers.request.urlopen")
+    def test_generate_insight_view_creates_insight_and_enforces_rate_limit(
+        self, mock_urlopen
+    ):
+        response = MagicMock()
+        response.read.return_value = json.dumps(
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "summary": "Semana produtiva em Django.",
+                                    "strengths": "Consistência nas entregas.",
+                                    "risks": "",
+                                    "next_actions": "Implementar exportação em PDF.",
+                                }
+                            )
+                        }
+                    }
+                ]
+            }
+        ).encode("utf-8")
+        mock_urlopen.return_value.__enter__.return_value = response
+
+        self.client.force_login(self.user)
+        url = reverse("generate_weekly_review_insight")
+
+        first_res = self.client.post(
+            url, {"week": self.week_start.isoformat()}, follow=True
+        )
+        self.assertEqual(first_res.status_code, 200)
+        self.assertContains(first_res, "Semana produtiva em Django.")
+        self.assertEqual(StudyInsight.objects.filter(user=self.user).count(), 1)
+
+        second_res = self.client.post(
+            url, {"week": self.week_start.isoformat()}, follow=True
+        )
+        self.assertContains(second_res, "Aguarde 60 segundos")
+        self.assertEqual(mock_urlopen.call_count, 1)
+
+    @patch(
+        "task.views.weekly_review.generate_weekly_insight_for_user",
+        side_effect=AIProviderError("openrouter 429 rate limit details"),
+    )
+    def test_generate_insight_view_hides_internal_ai_error(self, _mock_generate):
+        self.client.force_login(self.user)
+        res = self.client.post(
+            reverse("generate_weekly_review_insight"),
+            {"week": self.week_start.isoformat()},
+            follow=True,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "Não foi possível gerar a síntese com IA no momento.")
+        self.assertNotContains(res, "openrouter 429 rate limit details")
