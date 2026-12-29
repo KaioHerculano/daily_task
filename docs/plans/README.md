@@ -25,12 +25,11 @@ Ao iniciar um plano, mova o arquivo correspondente de `backlog/` para `in_progre
 
 ### Backlog
 
-6. `06-weekly-study-review-page.md` - Tela de resumo semanal detalhado e cumulativo (disponivel na segunda-feira) com historico de semanas anteriores, copia em Markdown e exportacao em PDF via ReportLab.
 7. `07-dashboard-layout-refinement.md` - Reorganizacao do layout do dashboard movendo `Tópicos para revisar` e `Calendário` lado a lado abaixo de `Tendência mensal`.
 
 ### Em Andamento (`in_progress`)
 
-Nenhum plano em andamento no momento.
+1. `06-weekly-study-review-page.md` - Tela de resumo semanal detalhado e cumulativo (disponivel na segunda-feira) com historico de semanas anteriores, copia em Markdown e exportacao em PDF via ReportLab.
 
 ### Concluidos (`completed`)
 
