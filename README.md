@@ -8,6 +8,8 @@
 
 Aplicação Django para organizar e medir estudos diários. Junta cronômetro com pausas, diário de aprendizado por sessão, métricas de constância, planejamento semanal automático e lembretes por e-mail em background.
 
+- **Documentação técnica:** [kaioherculano.github.io/daily_task](https://kaioherculano.github.io/daily_task/) (ou localmente via `make docs-serve`)
+
 ---
 
 ## Funcionalidades

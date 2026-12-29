@@ -54,8 +54,9 @@ nav:
       - Contribuição: guides/contributing.md
   - Planos:
       - Índice de Planos: plans/README.md
+      - Em Andamento:
+          - Plano 06 - Resumo Semanal Cumulativo e PDF: plans/in_progress/06-weekly-study-review-page.md
       - Backlog:
-          - Plano 06 - Resumo Semanal Cumulativo e PDF: plans/backlog/06-weekly-study-review-page.md
           - Plano 07 - Refinamento de Layout do Dashboard: plans/backlog/07-dashboard-layout-refinement.md
       - Concluídos:
           - Plano 01 - Planejador Semanal (Weekly Notes): plans/completed/01-weekly-planner.md

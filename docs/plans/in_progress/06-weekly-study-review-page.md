@@ -28,20 +28,20 @@ Disponibilizar uma tela dedicada de resumo semanal detalhado e cumulativo (`Week
 ## Roteiro de PRs e Checklist de Execucao
 
 ### PR 1: Camada de Servico de Agregacao Semanal e Historico Cumulativo
-- [ ] Implementar funcao para listar de forma retroativa todas as semanas com atividade registrada para o usuario (`StudySession`, `TaskDay`, `Topic.completed_at`, `Subject.completed_at`, `WeeklyPlan`, `StudyInsight`), retornando `week_start` (segunda-feira) e `week_end` (domingo) ordenados da mais recente para a mais antiga.
-- [ ] Implementar parser seguro para `?week=YYYY-MM-DD`, normalizando sempre para a segunda-feira correspondente e usando a **semana anterior** (`timezone.localdate() - timedelta(days=timezone.localdate().weekday() + 7)`) como padrao quando o parametro estiver ausente ou invalido.
-- [ ] Implementar servico de consolidacao da semana selecionada contendo:
+- [x] Implementar funcao para listar de forma retroativa todas as semanas com atividade registrada para o usuario (`StudySession`, `TaskDay`, `Topic.completed_at`, `Subject.completed_at`, `WeeklyPlan`, `StudyInsight`), retornando `week_start` (segunda-feira) e `week_end` (domingo) ordenados da mais recente para a mais antiga.
+- [x] Implementar parser seguro para `?week=YYYY-MM-DD`, normalizando sempre para a segunda-feira correspondente e usando a **semana anterior** (`timezone.localdate() - timedelta(days=timezone.localdate().weekday() + 7)`) como padrao quando o parametro estiver ausente ou invalido.
+- [x] Implementar servico de consolidacao da semana selecionada contendo:
   - Resumo executivo semanal: total de horas liquidas (`net_time`), dias estudados (`TaskDay`), sessoes concluidas e distribuicao de `objective_achieved` (`YES`, `PARTIAL`, `NO`, `PENDING`).
   - Planejado vs. realizado: minutos e itens planejados versus concluidos no `WeeklyPlan` da semana selecionada.
   - Entregas da semana: `Subject` e `Topic` com `completed_at` dentro da semana, incluindo `completion_summary`.
   - Diario de estudos consolidado agrupado por materia e topico: `objective_text`, `objective_result`, `learning_note`, `next_step` e duracao liquida.
   - Bloco de `StudyInsight` da semana (`summary`, `strengths`, `risks`, `next_actions`), quando ja gerado pelo Celery Beat na segunda-feira as 06h.
-- [ ] Implementar calculo de metricas cumulativas (ate a semana selecionada e no historico geral do usuario):
+- [x] Implementar calculo de metricas cumulativas (ate a semana selecionada e no historico geral do usuario):
   - Total acumulado de horas liquidas.
   - Total acumulado de sessoes concluidas e dias estudados.
   - Total acumulado de materias e topicos finalizados.
-- [ ] Implementar gerador de texto estruturado em Markdown limpo a partir do mesmo dicionario de contexto para copia rapida com um clique.
-- [ ] Garantir consultas otimizadas com `select_related("topic__subject")` e `prefetch_related("pauses")`.
+- [x] Implementar gerador de texto estruturado em Markdown limpo a partir do mesmo dicionario de contexto para copia rapida com um clique.
+- [x] Garantir consultas otimizadas com `select_related("topic__subject")` e `prefetch_related("pauses")`.
 - Commits sugeridos:
   - `feat(weekly-review): add cumulative weekly aggregation and history service`
   - `feat(weekly-review): add plain markdown summary builder for quick copy`
