@@ -18,11 +18,11 @@ from task.models import (
     Topic,
     WeeklyPlan,
     WeeklyPlanItem,
+    WeeklyStudyReview,
 )
 from task.services import (
-    build_insight_prompt,
+    build_weekly_review_ai_prompt,
     build_weekly_review_markdown,
-    generate_insight_json,
     get_available_review_weeks,
     get_weekly_review_context,
     parse_review_week_param,
@@ -187,10 +187,15 @@ class WeeklyReviewServiceTest(TestCase):
             user=self.user,
             week_start=self.prev_week_start,
             week_end=date(2026, 12, 27),
-            summary="Boa constancia na semana.",
-            strengths="Foco alto em Asyncio.",
-            risks="Deixar revisao acumular.",
-            next_actions="Praticar testes assincronos.",
+            summary="Insight curto do dashboard nao substitui o resumo.",
+        )
+        WeeklyStudyReview.objects.create(
+            user=self.user,
+            week_start=self.prev_week_start,
+            week_end=date(2026, 12, 27),
+            narrative_summary=(
+                "Na semana analisada, os estudos concentraram-se em Asyncio."
+            ),
         )
 
         StudySession.objects.create(
@@ -235,7 +240,11 @@ class WeeklyReviewServiceTest(TestCase):
             diary_session["learning_note"], "TaskGroup facilita cancelamento"
         )
 
-        self.assertEqual(context["insight"]["summary"], "Boa constancia na semana.")
+        self.assertEqual(context["narrative_source"], "ai")
+        self.assertEqual(
+            context["narrative_summary"],
+            "Na semana analisada, os estudos concentraram-se em Asyncio.",
+        )
 
         self.assertEqual(
             context["cumulative_until_week"]["total_net_minutes"],
@@ -255,10 +264,18 @@ class WeeklyReviewServiceTest(TestCase):
 
         markdown = build_weekly_review_markdown(context)
         self.assertIn("21/12/2026 - 27/12/2026", markdown)
-        self.assertIn("Implementar gather", markdown)
-        self.assertIn("TaskGroup facilita cancelamento", markdown)
-        self.assertIn("Boa constancia na semana.", markdown)
+        self.assertIn("os estudos concentraram-se em Asyncio.", markdown)
+        self.assertNotIn("Insight curto do dashboard", markdown)
         self.assertNotIn("Nao deve vazar", markdown)
+
+        fallback_context = get_weekly_review_context(
+            self.user,
+            week_param=self.older_week_start.isoformat(),
+            reference_date=self.reference_monday,
+        )
+        self.assertEqual(fallback_context["narrative_source"], "fallback")
+        self.assertIn("Revisar wraps", fallback_context["narrative_summary"])
+        self.assertIn("foram registradas", fallback_context["narrative_summary"])
 
     def test_get_weekly_review_context_empty_week(self):
         context = get_weekly_review_context(
@@ -267,15 +284,17 @@ class WeeklyReviewServiceTest(TestCase):
             reference_date=self.reference_monday,
         )
         self.assertFalse(context["has_activity"])
+        self.assertEqual(context["narrative_source"], "empty")
+        self.assertEqual(context["narrative_summary"], "")
         self.assertEqual(context["executive_summary"]["total_net_minutes"], 0)
         self.assertFalse(context["weekly_plan_summary"]["has_plan"])
         self.assertIsNone(context["insight"])
         self.assertIn(
-            "Nenhuma sessão concluída nesta semana.", context["markdown_summary"]
+            "Nenhuma atividade registrada nesta semana.", context["markdown_summary"]
         )
 
 
-class WeeklyReviewViewAndInsightTest(TestCase):
+class WeeklyReviewViewAndNarrativeTest(TestCase):
     def setUp(self):
         cache.clear()
         self.user = User.objects.create_user(
@@ -334,47 +353,28 @@ class WeeklyReviewViewAndInsightTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "21/12/2026 - 27/12/2026")
+        self.assertContains(response, "Resumo da Semana")
         self.assertContains(response, "Criar WeeklyReviewView")
         self.assertContains(response, "Views e serviços concluídos.")
         self.assertNotContains(response, "Sessão confidencial")
 
-    def test_build_insight_prompt_and_system_prompt_require_pt_br(self):
-        prompt = build_insight_prompt(
-            self.user,
-            payload=[{"topic": "Class Based Views"}],
-            week_start=self.week_start,
-            week_end=date(2026, 12, 27),
-            deliveries={
-                "completed_subjects": [
-                    {"name": "Django", "completion_summary": "Tudo concluído."}
-                ],
-                "completed_topics": [],
-            },
-            weekly_plan_summary={
-                "has_plan": True,
-                "planned_items": 3,
-                "completed_items": 2,
-                "planned_minutes": 180,
-                "completed_minutes": 120,
-                "completion_rate": 67,
-            },
+    def test_build_weekly_review_ai_prompt_contains_deliveries_and_impersonal_pt_br(
+        self,
+    ):
+        context = get_weekly_review_context(
+            self.user, week_param=self.week_start.isoformat()
         )
+        prompt = build_weekly_review_ai_prompt(self.user, context)
         parsed = json.loads(prompt)
         self.assertEqual(parsed["language"], "pt-BR")
+        self.assertEqual(parsed["tone"], "impersonal")
         self.assertEqual(
             parsed["deliveries"]["completed_subjects"][0]["name"], "Django"
         )
-        self.assertEqual(parsed["weekly_plan"]["completion_rate"], 67)
-
-        with patch("task.services.insights.get_ai_provider") as mock_get_provider:
-            mock_get_provider.return_value.generate_json.return_value = {
-                "summary": "ok"
-            }
-            generate_insight_json(prompt)
-            messages_sent = mock_get_provider.return_value.generate_json.call_args[0][0]
-            self.assertIn(
-                "obrigatoriamente em português do Brasil", messages_sent[0]["content"]
-            )
+        self.assertEqual(
+            parsed["study_diary"][0]["topics"][0]["sessions"][0]["learning_note"],
+            "TemplateView simplifica o contexto.",
+        )
 
     @override_settings(
         AI_PROVIDER="openrouter",
@@ -386,7 +386,7 @@ class WeeklyReviewViewAndInsightTest(TestCase):
         OPENROUTER_API_URL="http://provider.test",
     )
     @patch("task.ai.providers.request.urlopen")
-    def test_generate_insight_view_creates_insight_and_enforces_rate_limit(
+    def test_generate_summary_view_saves_review_separately_and_enforces_rate_limit(
         self, mock_urlopen
     ):
         response = MagicMock()
@@ -397,10 +397,14 @@ class WeeklyReviewViewAndInsightTest(TestCase):
                         "message": {
                             "content": json.dumps(
                                 {
-                                    "summary": "Semana produtiva em Django.",
-                                    "strengths": "Consistência nas entregas.",
-                                    "risks": "",
-                                    "next_actions": "Implementar exportação em PDF.",
+                                    "narrative_summary": (
+                                        "Na semana analisada, houve dedicação "
+                                        "ao estudo de Django com foco em "
+                                        "Class Based Views.\n\n"
+                                        "Os aprendizados consolidaram o uso de "
+                                        "TemplateView, mantendo o próximo passo "
+                                        "direcionado para a exportação em PDF."
+                                    )
                                 }
                             )
                         }
@@ -411,14 +415,17 @@ class WeeklyReviewViewAndInsightTest(TestCase):
         mock_urlopen.return_value.__enter__.return_value = response
 
         self.client.force_login(self.user)
-        url = reverse("generate_weekly_review_insight")
+        url = reverse("generate_weekly_review_summary")
 
         first_res = self.client.post(
             url, {"week": self.week_start.isoformat()}, follow=True
         )
         self.assertEqual(first_res.status_code, 200)
-        self.assertContains(first_res, "Semana produtiva em Django.")
-        self.assertEqual(StudyInsight.objects.filter(user=self.user).count(), 1)
+        self.assertContains(
+            first_res, "houve dedicação ao estudo de Django com foco em"
+        )
+        self.assertEqual(WeeklyStudyReview.objects.filter(user=self.user).count(), 1)
+        self.assertEqual(StudyInsight.objects.filter(user=self.user).count(), 0)
 
         second_res = self.client.post(
             url, {"week": self.week_start.isoformat()}, follow=True
@@ -427,16 +434,16 @@ class WeeklyReviewViewAndInsightTest(TestCase):
         self.assertEqual(mock_urlopen.call_count, 1)
 
     @patch(
-        "task.views.weekly_review.generate_weekly_insight_for_user",
+        "task.views.weekly_review.generate_weekly_review_narrative",
         side_effect=AIProviderError("openrouter 429 rate limit details"),
     )
-    def test_generate_insight_view_hides_internal_ai_error(self, _mock_generate):
+    def test_generate_summary_view_hides_internal_ai_error(self, _mock_generate):
         self.client.force_login(self.user)
         res = self.client.post(
-            reverse("generate_weekly_review_insight"),
+            reverse("generate_weekly_review_summary"),
             {"week": self.week_start.isoformat()},
             follow=True,
         )
         self.assertEqual(res.status_code, 200)
-        self.assertContains(res, "Não foi possível gerar a síntese com IA no momento.")
+        self.assertContains(res, "Não foi possível gerar o resumo com IA no momento.")
         self.assertNotContains(res, "openrouter 429 rate limit details")

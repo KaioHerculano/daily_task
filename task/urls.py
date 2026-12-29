@@ -58,8 +58,8 @@ urlpatterns = [
         name="weekly_review",
     ),
     path(
-        "weekly-review/generate-insight/",
-        views.WeeklyReviewGenerateInsightView.as_view(),
-        name="generate_weekly_review_insight",
+        "weekly-review/generate-summary/",
+        views.WeeklyReviewGenerateSummaryView.as_view(),
+        name="generate_weekly_review_summary",
     ),
 ]

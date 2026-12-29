@@ -6,11 +6,6 @@ from django.utils import timezone
 
 from task.ai.providers import AIProviderError, get_ai_provider
 from task.models import StudyInsight, StudySession
-from task.services.weekly_review import (
-    _build_deliveries,
-    _build_weekly_plan_summary,
-    _week_datetime_bounds,
-)
 
 
 def get_week_bounds(reference_date=None):
@@ -61,63 +56,30 @@ def build_weekly_study_payload(user, week_start, week_end):
     ]
 
 
-def build_insight_prompt(
-    user, payload, week_start, week_end, deliveries=None, weekly_plan_summary=None
-):
-    prompt_payload = {
-        "role": "study_mentor",
-        "language": "pt-BR",
-        "student": user.username,
-        "week_start": week_start.isoformat(),
-        "week_end": week_end.isoformat(),
-        "sessions": payload,
-        "response_schema": {
-            "summary": "string",
-            "strengths": "string",
-            "risks": "string",
-            "next_actions": "string",
+def build_insight_prompt(user, payload, week_start, week_end):
+    return json.dumps(
+        {
+            "role": "study_mentor",
+            "language": "pt-BR",
+            "student": user.username,
+            "week_start": week_start.isoformat(),
+            "week_end": week_end.isoformat(),
+            "sessions": payload,
+            "response_schema": {
+                "summary": "string",
+                "strengths": "string",
+                "risks": "string",
+                "next_actions": "string",
+            },
         },
-    }
-    if deliveries is not None:
-        prompt_payload["deliveries"] = {
-            "completed_subjects": [
-                {
-                    "name": item["name"],
-                    "completion_summary": item["completion_summary"],
-                }
-                for item in deliveries.get("completed_subjects", [])
-            ],
-            "completed_topics": [
-                {
-                    "subject_name": item["subject_name"],
-                    "name": item["name"],
-                    "completion_summary": item["completion_summary"],
-                }
-                for item in deliveries.get("completed_topics", [])
-            ],
-        }
-    if weekly_plan_summary is not None:
-        prompt_payload["weekly_plan"] = {
-            "has_plan": weekly_plan_summary.get("has_plan", False),
-            "planned_items": weekly_plan_summary.get("planned_items", 0),
-            "completed_items": weekly_plan_summary.get("completed_items", 0),
-            "planned_minutes": weekly_plan_summary.get("planned_minutes", 0),
-            "completed_minutes": weekly_plan_summary.get("completed_minutes", 0),
-            "completion_rate": weekly_plan_summary.get("completion_rate", 0),
-        }
-    return json.dumps(prompt_payload, ensure_ascii=False)
+        ensure_ascii=False,
+    )
 
 
 def generate_insight_json(prompt):
     system_prompt = (
         "Responda apenas com JSON válido no schema solicitado. "
-        "Todos os campos retornados (summary, strengths, risks e next_actions) "
-        "DEVEM ser escritos obrigatoriamente em português do Brasil (pt-BR), "
-        "com acentuação correta, mesmo quando nomes de matérias, tópicos ou "
-        "termos técnicos estiverem em inglês. "
-        "No campo 'summary', gere uma síntese completa e objetiva do que foi "
-        "estudado na semana, das entregas concluídas, do andamento frente ao "
-        "plano semanal e dos próximos passos. "
+        "Seja objetivo e analítico, sem floreios. "
         "Não invente problemas nem 'encha linguiça'. "
         "Se não houver problemas, gargalos ou riscos estruturais reais "
         "identificados na semana, "
@@ -136,18 +98,8 @@ def generate_insight_json(prompt):
 
 def generate_weekly_insight_for_user(user, reference_date=None):
     week_start, week_end = get_week_bounds(reference_date)
-    start_dt, end_dt = _week_datetime_bounds(week_start)
     payload = build_weekly_study_payload(user, week_start, week_end)
-    deliveries = _build_deliveries(user, start_dt, end_dt)
-    weekly_plan_summary = _build_weekly_plan_summary(user, week_start)
-    prompt = build_insight_prompt(
-        user,
-        payload,
-        week_start,
-        week_end,
-        deliveries=deliveries,
-        weekly_plan_summary=weekly_plan_summary,
-    )
+    prompt = build_insight_prompt(user, payload, week_start, week_end)
     insight_data = generate_insight_json(prompt)
     if not isinstance(insight_data, dict):
         raise AIProviderError("AI insight response must be a JSON object.")

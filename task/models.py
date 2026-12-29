@@ -249,3 +249,27 @@ class WeeklyPlanItem(models.Model):
     def __str__(self):
         day_label = self.get_day_of_week_display()
         return f"{self.plan.user.username} - {day_label} - {self.topic.name}"
+
+
+class WeeklyStudyReview(models.Model):
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="weekly_reviews"
+    )
+    week_start = models.DateField()
+    week_end = models.DateField()
+    narrative_summary = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user", "week_start")
+        ordering = ["-week_start", "-updated_at"]
+        indexes = [
+            models.Index(fields=["user", "week_start"]),
+        ]
+
+    def __str__(self):
+        return (
+            f"WeeklyStudyReview {self.user.username} "
+            f"({self.week_start} - {self.week_end})"
+        )

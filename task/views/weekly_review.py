@@ -10,7 +10,7 @@ from django.views.generic import TemplateView
 
 from task.ai.providers import AIProviderError
 from task.services import (
-    generate_weekly_insight_for_user,
+    generate_weekly_review_narrative,
     get_weekly_review_context,
     parse_review_week_param,
 )
@@ -30,16 +30,16 @@ class WeeklyReviewView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class WeeklyReviewGenerateInsightView(LoginRequiredMixin, View):
+class WeeklyReviewGenerateSummaryView(LoginRequiredMixin, View):
     def post(self, request):
         week_start = parse_review_week_param(request.POST.get("week"))
         redirect_url = f"{reverse('weekly_review')}?week={week_start.isoformat()}"
-        cache_key = f"rate_limit_weekly_insight_{request.user.id}"
+        cache_key = f"rate_limit_weekly_review_{request.user.id}"
 
         if not cache.add(cache_key, True, timeout=60):
             messages.warning(
                 request,
-                "Aguarde 60 segundos antes de gerar uma nova síntese semanal.",
+                "Aguarde 60 segundos antes de gerar um novo resumo semanal.",
             )
             return redirect(redirect_url)
 
@@ -52,25 +52,25 @@ class WeeklyReviewGenerateInsightView(LoginRequiredMixin, View):
             messages.warning(
                 request,
                 "Registre ao menos uma sessão ou entrega concluída na semana "
-                "para gerar a síntese.",
+                "para gerar o resumo.",
             )
             return redirect(redirect_url)
 
         try:
-            generate_weekly_insight_for_user(request.user, reference_date=week_start)
-            messages.success(request, "Síntese semanal com IA gerada com sucesso!")
+            generate_weekly_review_narrative(request.user, week_start=week_start)
+            messages.success(request, "Resumo semanal gerado com sucesso!")
         except AIProviderError:
-            logger.exception("AI provider failed while generating weekly insight")
+            logger.exception("AI provider failed while generating weekly review")
             messages.error(
                 request,
-                "Não foi possível gerar a síntese com IA no momento. "
+                "Não foi possível gerar o resumo com IA no momento. "
                 "Tente novamente em instantes.",
             )
         except Exception:
-            logger.exception("Unexpected error while generating weekly insight")
+            logger.exception("Unexpected error while generating weekly review")
             messages.error(
                 request,
-                "Ocorreu um erro inesperado ao gerar a síntese semanal.",
+                "Ocorreu um erro inesperado ao gerar o resumo semanal.",
             )
 
         return redirect(redirect_url)

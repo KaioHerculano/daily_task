@@ -10,6 +10,7 @@ from .models import (
     Topic,
     WeeklyPlan,
     WeeklyPlanItem,
+    WeeklyStudyReview,
 )
 
 
@@ -57,3 +58,4 @@ admin.site.register(TaskDay)
 admin.site.register(DailyReminderLog)
 admin.site.register(StudyInsight)
 admin.site.register(SessionPause)
+admin.site.register(WeeklyStudyReview)
