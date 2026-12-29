@@ -379,6 +379,9 @@ class WeeklyReviewViewAndInsightTest(TestCase):
     @override_settings(
         AI_PROVIDER="openrouter",
         AI_MODEL="test-model",
+        AI_APP_NAME="test-app",
+        AI_SITE_URL="http://testserver",
+        AI_REQUEST_TIMEOUT=30,
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_API_URL="http://provider.test",
     )
