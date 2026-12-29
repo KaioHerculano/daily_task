@@ -58,6 +58,11 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Instalar Dependências de Sistema (WeasyPrint)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 shared-mime-info fonts-dejavu-core
+
       - name: Instalar o Poetry e Dependências
         run: |
           pip install poetry

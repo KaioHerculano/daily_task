@@ -21,7 +21,7 @@ dependencies = [
     "sqlparse (==0.5.3)",
     "tzdata (==2025.2)",
     "whitenoise (==6.9.0)",
-    "reportlab (>=5.2.0,<6.0.0)"
+    "weasyprint (>=70.0,<71.0)",
 ]
 
 [tool.poetry.group.dev.dependencies]
