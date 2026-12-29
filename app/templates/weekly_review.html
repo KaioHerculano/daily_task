@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}Resumo Semanal - Daily Task{% endblock %}
+
+{% block styles %}
+<style>
+  .review-page {
+    --review-surface: #ffffff;
+    --review-surface-soft: #f8fafc;
+    --review-border: #e2e8f0;
+    --review-text: #0f172a;
+    --review-muted: #64748b;
+    --review-accent: #2563eb;
+    --review-accent-soft: rgba(37, 99, 235, 0.1);
+  }
+
+  [data-bs-theme="dark"] .review-page {
+    --review-surface: #111827;
+    --review-surface-soft: #1e293b;
+    --review-border: #334155;
+    --review-text: #f8fafc;
+    --review-muted: #94a3b8;
+    --review-accent: #3b82f6;
+    --review-accent-soft: rgba(59, 130, 246, 0.16);
+  }
+
+  .review-card {
+    background: var(--review-surface);
+    border: 1px solid var(--review-border);
+    border-radius: 10px;
+  }
+
+  .review-subcard {
+    background: var(--review-surface-soft);
+    border: 1px solid var(--review-border);
+    border-radius: 8px;
+  }
+
+  .review-muted {
+    color: var(--review-muted);
+  }
+
+  .review-subject-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-page">
+  {% if messages %}
+    <div class="mb-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="review-card p-4 mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+      <div>
+        <span class="badge text-bg-primary mb-2">Resumo Semanal Cumulativo</span>
+        <h1 class="h3 fw-bold mb-1">Período: {{ period_label }}</h1>
+        <p class="review-muted mb-0">
+          Consolidação de sessões concluídas, entregas, plano semanal e histórico acumulado.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="?week={{ previous_week_iso }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+          <i class="bi bi-chevron-left"></i>
+          <span>Semana anterior</span>
+        </a>
+        <a href="?week={{ next_week_iso }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+          <span>Próxima semana</span>
+          <i class="bi bi-chevron-right"></i>
+        </a>
+
+        {% if available_weeks %}
+          <form method="get" class="d-inline-flex align-items-center">
+            <select name="week" class="form-select form-select-sm" aria-label="Selecionar semana" onchange="this.form.submit()">
+              {% for item in available_weeks %}
+                <option value="{{ item.iso_week_start }}" {% if item.iso_week_start == week_start_iso %}selected{% endif %}>
+                  {{ item.label }}
+                </option>
+              {% endfor %}
+            </select>
+          </form>
+        {% endif %}
+
+        <button type="button" id="copy-markdown-btn" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
+          <i class="bi bi-clipboard"></i>
+          <span>Copiar resumo</span>
+        </button>
+      </div>
+    </div>
+    <textarea id="weekly-review-markdown" class="d-none" aria-hidden="true">{{ markdown_summary }}</textarea>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="review-card p-3 h-100">
+        <div class="small review-muted mb-1">Tempo líquido na semana</div>
+        <div class="h4 fw-bold mb-1">{{ executive_summary.total_duration_label }}</div>
+        <div class="small review-muted">
+          {{ executive_summary.study_days }} dia(s) estudado(s) e {{ executive_summary.completed_sessions }} sessão(ões)
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="review-card p-3 h-100">
+        <div class="small review-muted mb-1">Objetivos das sessões</div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <span class="badge text-bg-success">Sim: {{ executive_summary.objective_distribution.YES }}</span>
+          <span class="badge text-bg-warning">Parcial: {{ executive_summary.objective_distribution.PARTIAL }}</span>
+          <span class="badge text-bg-danger">Não: {{ executive_summary.objective_distribution.NO }}</span>
+          <span class="badge text-bg-secondary">Pendente: {{ executive_summary.objective_distribution.PENDING }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="review-card p-3 h-100">
+        <div class="small review-muted mb-1">Planejado vs. realizado</div>
+        {% if weekly_plan_summary.has_plan %}
+          <div class="h4 fw-bold mb-1">{{ weekly_plan_summary.completion_rate }}%</div>
+          <div class="small review-muted">
+            {{ weekly_plan_summary.completed_items }}/{{ weekly_plan_summary.planned_items }} itens
+            ({{ weekly_plan_summary.completed_duration_label }} / {{ weekly_plan_summary.planned_duration_label }})
+          </div>
+        {% else %}
+          <div class="h6 fw-semibold mb-1">Sem plano semanal</div>
+          <div class="small review-muted">Nenhum cronograma cadastrado nesta semana.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="review-card p-3 h-100">
+        <div class="small review-muted mb-1">Entregas da semana</div>
+        <div class="h4 fw-bold mb-1">{{ deliveries.total_deliveries }}</div>
+        <div class="small review-muted">
+          {{ deliveries.completed_subjects|length }} matéria(s) e {{ deliveries.completed_topics|length }} tópico(s)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+      <div class="review-card p-3 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h2 class="h6 fw-bold mb-0">Acumulado até esta semana</h2>
+          <i class="bi bi-graph-up text-primary"></i>
+        </div>
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div class="review-subcard p-2">
+              <div class="fw-bold">{{ cumulative_until_week.total_duration_label }}</div>
+              <div class="small review-muted">Tempo líquido</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="review-subcard p-2">
+              <div class="fw-bold">{{ cumulative_until_week.completed_sessions }}</div>
+              <div class="small review-muted">Sessões</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="review-subcard p-2">
+              <div class="fw-bold">{{ cumulative_until_week.completed_topics }}</div>
+              <div class="small review-muted">Tópicos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="review-card p-3 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h2 class="h6 fw-bold mb-0">Histórico geral acumulado</h2>
+          <i class="bi bi-trophy text-primary"></i>
+        </div>
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div class="review-subcard p-2">
+              <div class="fw-bold">{{ cumulative_all_time.total_duration_label }}</div>
+              <div class="small review-muted">Tempo líquido</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="review-subcard p-2">
+              <div class="fw-bold">{{ cumulative_all_time.study_days }}</div>
+              <div class="small review-muted">Dias estudados</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="review-subcard p-2">
+              <div class="fw-bold">{{ cumulative_all_time.completed_subjects }}/{{ cumulative_all_time.completed_topics }}</div>
+              <div class="small review-muted">Matérias / Tópicos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-card p-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-0">Síntese com IA</h2>
+        <p class="small review-muted mb-0">Resumo gerado em português a partir das sessões, entregas e plano da semana.</p>
+      </div>
+      <form method="post" action="{% url 'generate_weekly_review_insight' %}" class="m-0">
+        {% csrf_token %}
+        <input type="hidden" name="week" value="{{ week_start_iso }}">
+        <button type="submit" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+          <i class="bi bi-stars"></i>
+          <span>{% if insight %}Atualizar síntese com IA{% else %}Gerar síntese com IA{% endif %}</span>
+        </button>
+      </form>
+    </div>
+
+    {% if insight %}
+      <div class="review-subcard p-3 mb-3">
+        <div class="small fw-semibold text-uppercase review-muted mb-1">Resumo</div>
+        <p class="mb-0">{{ insight.summary|linebreaksbr }}</p>
+      </div>
+      <div class="row g-3">
+        {% if insight.strengths %}
+          <div class="col-12 col-md-4">
+            <div class="review-subcard p-3 h-100">
+              <div class="small fw-semibold text-success mb-1">Pontos fortes</div>
+              <div class="small">{{ insight.strengths|linebreaksbr }}</div>
+            </div>
+          </div>
+        {% endif %}
+        {% if insight.risks %}
+          <div class="col-12 col-md-4">
+            <div class="review-subcard p-3 h-100">
+              <div class="small fw-semibold text-warning mb-1">Riscos e atenção</div>
+              <div class="small">{{ insight.risks|linebreaksbr }}</div>
+            </div>
+          </div>
+        {% endif %}
+        {% if insight.next_actions %}
+          <div class="col-12 col-md-4">
+            <div class="review-subcard p-3 h-100">
+              <div class="small fw-semibold text-primary mb-1">Próximas ações</div>
+              <div class="small">{{ insight.next_actions|linebreaksbr }}</div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="review-muted mb-0">
+        Nenhuma síntese com IA gerada para esta semana ainda. Clique em "Gerar síntese com IA" quando houver registros.
+      </p>
+    {% endif %}
+  </div>
+
+  {% if not has_activity %}
+    <div class="review-card p-5 text-center">
+      <i class="bi bi-journal-x fs-1 review-muted d-block mb-2"></i>
+      <h2 class="h5 fw-bold mb-1">Sem registros nesta semana</h2>
+      <p class="review-muted mb-0">
+        Não encontramos sessões concluídas, entregas ou planos registrados para {{ period_label }}.
+      </p>
+    </div>
+  {% else %}
+    <div class="review-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Entregas concluídas na semana</h2>
+      {% if deliveries.total_deliveries == 0 %}
+        <p class="review-muted mb-0">Nenhuma matéria ou tópico foi concluído neste período.</p>
+      {% else %}
+        <div class="row g-3">
+          {% for subject in deliveries.completed_subjects %}
+            <div class="col-12 col-md-6">
+              <div class="review-subcard p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="review-subject-dot" style="background-color: {{ subject.color }};"></span>
+                  <span class="badge text-bg-primary">Matéria concluída</span>
+                  <strong>{{ subject.name }}</strong>
+                </div>
+                <p class="small review-muted mb-0">
+                  {{ subject.completion_summary|default:"Sem resumo de conclusão registrado." }}
+                </p>
+              </div>
+            </div>
+          {% endfor %}
+
+          {% for topic in deliveries.completed_topics %}
+            <div class="col-12 col-md-6">
+              <div class="review-subcard p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="review-subject-dot" style="background-color: {{ topic.subject_color }};"></span>
+                  <span class="badge text-bg-success">Tópico concluído</span>
+                  <strong>{{ topic.subject_name }} / {{ topic.name }}</strong>
+                </div>
+                <p class="small review-muted mb-0">
+                  {{ topic.completion_summary|default:"Sem resumo de conclusão registrado." }}
+                </p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="review-card p-4">
+      <h2 class="h5 fw-bold mb-3">Diário de estudos e aprendizados</h2>
+      {% if not study_diary %}
+        <p class="review-muted mb-0">Nenhuma sessão concluída nesta semana.</p>
+      {% else %}
+        <div class="d-flex flex-column gap-4">
+          {% for subject in study_diary %}
+            <div>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="review-subject-dot" style="background-color: {{ subject.subject_color }};"></span>
+                  <h3 class="h6 fw-bold mb-0">{{ subject.subject_name }}</h3>
+                </div>
+                <span class="badge text-bg-secondary">{{ subject.total_duration_label }}</span>
+              </div>
+
+              <div class="d-flex flex-column gap-3">
+                {% for topic in subject.topics %}
+                  <div class="review-subcard p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                      <h4 class="h6 fw-semibold mb-0">{{ topic.topic_name }}</h4>
+                      <span class="small review-muted">{{ topic.total_duration_label }}</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                      {% for session in topic.sessions %}
+                        <div class="border-top pt-2">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                            <strong>{{ session.date|date:"d/m" }} - {{ session.objective_text }}</strong>
+                            <div class="d-flex align-items-center gap-2">
+                              <span class="badge text-bg-light text-dark border">{{ session.net_duration_label }}</span>
+                              <span class="badge text-bg-info">{{ session.objective_achieved_label }}</span>
+                            </div>
+                          </div>
+                          {% if session.objective_result %}
+                            <div class="small mb-1"><strong>Resultado:</strong> {{ session.objective_result }}</div>
+                          {% endif %}
+                          {% if session.learning_note %}
+                            <div class="small mb-1"><strong>Aprendizado:</strong> {{ session.learning_note }}</div>
+                          {% endif %}
+                          {% if session.next_step %}
+                            <div class="small review-muted"><strong>Próximo passo:</strong> {{ session.next_step }}</div>
+                          {% endif %}
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const copyBtn = document.getElementById('copy-markdown-btn');
+    const markdownField = document.getElementById('weekly-review-markdown');
+    if (!copyBtn || !markdownField) {
+      return;
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      const originalHtml = copyBtn.innerHTML;
+      try {
+        await navigator.clipboard.writeText(markdownField.value);
+        copyBtn.innerHTML = '<i class="bi bi-check2"></i><span>Copiado!</span>';
+        setTimeout(() => {
+          copyBtn.innerHTML = originalHtml;
+        }, 2000);
+      } catch (err) {
+        markdownField.classList.remove('d-none');
+        markdownField.select();
+      }
+    });
+  });
+</script>
+{% endblock %}
