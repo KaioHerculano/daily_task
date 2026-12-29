@@ -51,7 +51,8 @@ class WeeklyReviewGenerateInsightView(LoginRequiredMixin, View):
         if not has_sessions and not has_deliveries:
             messages.warning(
                 request,
-                "Registre ao menos uma sessão ou entrega concluída na semana para gerar a síntese.",
+                "Registre ao menos uma sessão ou entrega concluída na semana "
+                "para gerar a síntese.",
             )
             return redirect(redirect_url)
 
@@ -62,7 +63,8 @@ class WeeklyReviewGenerateInsightView(LoginRequiredMixin, View):
             logger.exception("AI provider failed while generating weekly insight")
             messages.error(
                 request,
-                "Não foi possível gerar a síntese com IA no momento. Tente novamente em instantes.",
+                "Não foi possível gerar a síntese com IA no momento. "
+                "Tente novamente em instantes.",
             )
         except Exception:
             logger.exception("Unexpected error while generating weekly insight")
