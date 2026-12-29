@@ -21,10 +21,10 @@ Aplicar a identidade visual da landing page (`matte dark navy` com destaque em a
 ## Roteiro de PRs e Checklist de Execução
 
 ### PR 1: Base, Tokens Globais, Tipografia, Navbar e Cronômetro
-- [ ] Atualizar `app/templates/base.html` substituindo `Poppins` por `Space Grotesk`, `Inter` e `JetBrains Mono`, definindo `'dark'` como padrão quando não houver preferência salva no `localStorage` e declarando os tokens `--dt-*` para os modos claro e escuro.
-- [ ] Estilizar globalmente `.card`, `.modal-content`, `.form-control`, `.form-select`, `.dropdown-menu`, `.btn-primary`, `.study-navbar` e `.study-footer` com os tokens `--dt-*`.
-- [ ] Refinar `app/templates/components/_navbar.html` com `.dt-brand-icon`, `Space Grotesk`, proteção `{% if user.is_authenticated %}` e menu mobile colapsável para usuários autenticados.
-- [ ] Refinar `app/templates/components/_timer_widget.html` aplicando `dt-mono` no contador e bordas/superfícies consistentes com `--dt-*`.
+- [x] Atualizar `app/templates/base.html` substituindo `Poppins` por `Space Grotesk`, `Inter` e `JetBrains Mono`, definindo `'dark'` como padrão quando não houver preferência salva no `localStorage` e declarando os tokens `--dt-*` para os modos claro e escuro.
+- [x] Estilizar globalmente `.card`, `.modal-content`, `.form-control`, `.form-select`, `.dropdown-menu`, `.btn-primary`, `.study-navbar` e `.study-footer` com os tokens `--dt-*`.
+- [x] Refinar `app/templates/components/_navbar.html` com `.dt-brand-icon`, `Space Grotesk`, proteção `{% if user.is_authenticated %}` e menu mobile colapsável para usuários autenticados.
+- [x] Refinar `app/templates/components/_timer_widget.html` aplicando `dt-mono` no contador e bordas/superfícies consistentes com `--dt-*`.
 - Commits sugeridos:
   - `docs(plans): add plan 09 for design system unification`
   - `style(ui): unify base design tokens, typography, responsive navbar, and timer widget`
