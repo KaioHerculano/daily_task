@@ -56,9 +56,9 @@ Elevar o padrao de apresentacao do repositorio para recrutadores e contribuidore
   - `ci(github): run make lint step in CI workflow`
 
 ### PR 3: Fechamento de Lacunas de Testes em Fluxos Criticos
-- [ ] Criar `utils/test/test_security.py` testando `mask_email` (emails padrao, locais curtos, dominios curtos, `None`, string vazia, formatos invalidos).
-- [ ] Criar `app/test/test_tasks.py` testando `send_email_task` (envio texto puro, envio com alternativa HTML, log com email mascarado e propagacao de falha para retry).
-- [ ] Criar `accounts/test/test_auth.py` testando `RegisterView` (GET autenticado/anonimo, POST valido com criacao de `UserProfile` e login, POST invalido), `LoginView` e `AsyncPasswordResetForm.send_mail` (enfileiramento em `send_email_task`).
+- [x] Criar `utils/test/test_security.py` testando `mask_email` (emails padrao, locais curtos, dominios curtos, `None`, string vazia, formatos invalidos).
+- [x] Criar `app/test/test_tasks.py` testando `send_email_task` (envio texto puro, envio com alternativa HTML, log com email mascarado e propagacao de falha para retry).
+- [x] Criar `accounts/test/test_auth.py` testando `RegisterView` (GET autenticado/anonimo, POST valido com criacao de `UserProfile` e login, POST invalido), `LoginView` e `AsyncPasswordResetForm.send_mail` (enfileiramento em `send_email_task`).
 - Commits sugeridos:
   - `test(utils): add unit tests for mask_email security helper`
   - `test(email): add unit tests for send_email_task`
