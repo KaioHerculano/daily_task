@@ -56,18 +56,18 @@ Disponibilizar uma tela dedicada de resumo semanal detalhado e cumulativo (`Week
 - Commits sugeridos:
   - `feat(weekly-review): separate WeeklyStudyReview narrative model and view from dashboard insights`
 
-### PR 3: Exportacao em PDF com ReportLab (Python Puro)
-- [ ] Adicionar `reportlab` as dependencias principais no `pyproject.toml` e atualizar `poetry.lock` (sem dependencias pesadas de sistema operacional no container Docker).
-- [ ] Criar gerador dedicado `weekly_review_pdf.py` usando `ReportLab Platypus` (`SimpleDocTemplate`, `Paragraph`, `Table`, `TableStyle`, `Spacer`, `getSampleStyleSheet`) e `io.BytesIO`, consumindo o mesmo dicionario de contexto da tela (sem duplicar regras de negocio e sem template HTML manual).
-- [ ] Estruturar o PDF de forma limpa e legivel em A4 com suporte correto a acentuacao UTF-8:
+### PR 3: Exportacao em PDF com ReportLab (Python Puro) e Refinamento Visual
+- [x] Adicionar `reportlab` as dependencias principais no `pyproject.toml` e atualizar `poetry.lock` (sem dependencias pesadas de sistema operacional no container Docker).
+- [x] Criar gerador dedicado `weekly_review_pdf.py` usando `ReportLab Platypus` (`SimpleDocTemplate`, `Paragraph`, `Table`, `TableStyle`, `Spacer`, `getSampleStyleSheet`) e `io.BytesIO`, consumindo o mesmo dicionario de contexto da tela (sem duplicar regras de negocio e sem template HTML manual).
+- [x] Estruturar o PDF de forma limpa e legivel em A4 com suporte correto a acentuacao UTF-8:
   - Titulo, nome do usuario e periodo da semana.
   - Tabela resumo da semana e metricas cumulativas.
   - Planejado vs. realizado do `WeeklyPlan`.
   - Entregas concluidas (`completion_summary`).
   - Consolidado de sessoes e aprendizados por materia/topico.
-  - Sintese do `StudyInsight` (quando disponivel).
-- [ ] Tratar escapes de marcacao XML/HTML antes de passar textos do usuario para `Paragraph` (`xml.sax.saxutils.escape`), evitando falhas de renderizacao quando notas contiverem caracteres como `<`, `>` ou `&`.
-- [ ] Criar `WeeklyReviewPDFView` (`LoginRequiredMixin`, `View`) em `/weekly-review/export/pdf/?week=YYYY-MM-DD` (`name="weekly_review_pdf"`) retornando `HttpResponse` com `content_type="application/pdf"` e `Content-Disposition: attachment; filename="resumo-semanal-YYYY-MM-DD.pdf"`.
+- [x] Tratar escapes de marcacao XML/HTML antes de passar textos do usuario para `Paragraph` (`xml.sax.saxutils.escape`), evitando falhas de renderizacao quando notas contiverem caracteres como `<`, `>` ou `&`.
+- [x] Criar `WeeklyReviewPDFView` (`LoginRequiredMixin`, `View`) em `/weekly-review/export/pdf/?week=YYYY-MM-DD` (`name="weekly_review_pdf"`) retornando `HttpResponse` com `content_type="application/pdf"` e `Content-Disposition: attachment; filename="resumo-semanal-YYYY-MM-DD.pdf"`.
+- [x] Reorganizar `app/templates/weekly_review.html` em layout de 2 colunas com resumo recolhivel ("Ler resumo completo") e barra superior limpa.
 - Commits sugeridos:
   - `chore(deps): add reportlab dependency for programmatic PDF export`
   - `feat(weekly-review): implement ReportLab Platypus PDF generator`
