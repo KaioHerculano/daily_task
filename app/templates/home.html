@@ -37,14 +37,14 @@
   }
 
   [data-bs-theme="dark"] .study-dashboard {
-    --dt-bg: #0f172a;
+    --dt-bg: #0b1120;
     --dt-surface: #111827;
-    --dt-muted-surface: #1e293b;
-    --dt-soft-blue: rgba(37, 99, 235, 0.16);
-    --dt-soft-amber: rgba(180, 83, 9, 0.16);
-    --dt-soft-red: rgba(220, 38, 38, 0.14);
-    --dt-border: #334155;
-    --dt-border-strong: #475569;
+    --dt-muted-surface: #0f172a;
+    --dt-soft-blue: rgba(59, 130, 246, 0.16);
+    --dt-soft-amber: rgba(245, 158, 11, 0.16);
+    --dt-soft-red: rgba(239, 68, 68, 0.14);
+    --dt-border: #1e293b;
+    --dt-border-strong: #334155;
     --dt-text: #f8fafc;
     --dt-text-strong: #e2e8f0;
     --dt-text-muted: #94a3b8;
@@ -321,7 +321,7 @@
           <span class="tw-text-sm tw-font-medium tw-text-slate-500">Horas da semana</span>
           <span class="tw-rounded-full tw-bg-blue-50 tw-px-2.5 tw-py-1 tw-text-xs tw-font-medium tw-text-blue-700">líquidas</span>
         </div>
-        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950">{{ weekly_net_time_total_label|default:"0min" }}</p>
+        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950 dt-mono">{{ weekly_net_time_total_label|default:"0min" }}</p>
         <p class="tw-mt-1 tw-text-sm tw-text-slate-500">Total descontando pausas</p>
       </article>
       <article class="tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-5 tw-shadow-soft">
@@ -329,7 +329,7 @@
           <span class="tw-text-sm tw-font-medium tw-text-slate-500">Hoje</span>
           <i class="bi bi-hourglass-split tw-text-blue-600"></i>
         </div>
-        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950">{{ weekly_net_time_today_label|default:"0min" }}</p>
+        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950 dt-mono">{{ weekly_net_time_today_label|default:"0min" }}</p>
         <p class="tw-mt-1 tw-text-sm tw-text-slate-500">Tempo líquido registrado</p>
       </article>
       <article class="tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-5 tw-shadow-soft">
@@ -337,15 +337,15 @@
           <span class="tw-text-sm tw-font-medium tw-text-slate-500">Streak atual</span>
           <i class="bi bi-fire tw-text-blue-600"></i>
         </div>
-        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950">{{ current_streak }} dias</p>
+        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950 dt-mono">{{ current_streak }} dias</p>
         <p class="tw-mt-1 tw-text-sm tw-text-slate-500">Melhor sequência: {{ best_streak }} dias</p>
       </article>
       <article class="tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-5 tw-shadow-soft">
         <div class="tw-flex tw-items-center tw-justify-between">
           <span class="tw-text-sm tw-font-medium tw-text-slate-500">Meta semanal</span>
-          <span class="tw-text-sm tw-font-medium tw-text-blue-700">{{ goal_percentage }}%</span>
+          <span class="tw-text-sm tw-font-medium tw-text-blue-700 dt-mono">{{ goal_percentage }}%</span>
         </div>
-        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950">{{ days_studied_this_week }}/{{ weekly_goal }}</p>
+        <p class="tw-mt-4 tw-text-3xl tw-font-semibold tw-text-slate-950 dt-mono">{{ days_studied_this_week }}/{{ weekly_goal }}</p>
         <div class="tw-mt-4 tw-h-2 tw-rounded-full tw-bg-slate-100">
           <div class="tw-h-2 tw-rounded-full tw-bg-blue-600" style="width: {{ goal_percentage }}%;"></div>
         </div>

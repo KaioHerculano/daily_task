@@ -5,22 +5,16 @@
 {% block styles %}
 <style>
   .review-page {
-    --review-surface: #ffffff;
-    --review-surface-soft: #f8fafc;
-    --review-border: #e2e8f0;
-    --review-text: #0f172a;
-    --review-prose-text: #1e293b;
-    --review-muted: #64748b;
+    --review-surface: var(--dt-surface);
+    --review-surface-soft: var(--dt-surface-soft);
+    --review-border: var(--dt-border-strong);
+    --review-text: var(--dt-text);
+    --review-prose-text: var(--dt-text-soft);
+    --review-muted: var(--dt-muted);
     --review-fade: rgba(255, 255, 255, 0.96);
   }
 
   [data-bs-theme="dark"] .review-page {
-    --review-surface: #111827;
-    --review-surface-soft: #1e293b;
-    --review-border: #334155;
-    --review-text: #f8fafc;
-    --review-prose-text: #e2e8f0;
-    --review-muted: #94a3b8;
     --review-fade: rgba(17, 24, 39, 0.98);
   }
 
@@ -280,25 +274,25 @@
           <div class="row g-2 mb-3">
             <div class="col-6">
               <div class="review-subcard p-2 text-center">
-                <div class="fw-bold">{{ executive_summary.total_duration_label }}</div>
+                <div class="fw-bold dt-mono">{{ executive_summary.total_duration_label }}</div>
                 <div class="small review-muted">Tempo líquido</div>
               </div>
             </div>
             <div class="col-6">
               <div class="review-subcard p-2 text-center">
-                <div class="fw-bold">{{ executive_summary.study_days }}</div>
+                <div class="fw-bold dt-mono">{{ executive_summary.study_days }}</div>
                 <div class="small review-muted">Dias estudados</div>
               </div>
             </div>
             <div class="col-6">
               <div class="review-subcard p-2 text-center">
-                <div class="fw-bold">{{ executive_summary.completed_sessions }}</div>
+                <div class="fw-bold dt-mono">{{ executive_summary.completed_sessions }}</div>
                 <div class="small review-muted">Sessões</div>
               </div>
             </div>
             <div class="col-6">
               <div class="review-subcard p-2 text-center">
-                <div class="fw-bold">{{ deliveries.total_deliveries }}</div>
+                <div class="fw-bold dt-mono">{{ deliveries.total_deliveries }}</div>
                 <div class="small review-muted">Entregas</div>
               </div>
             </div>
@@ -308,7 +302,7 @@
             <div class="d-flex justify-content-between mb-1">
               <span class="review-muted">Plano semanal</span>
               {% if weekly_plan_summary.has_plan %}
-                <span class="fw-semibold">{{ weekly_plan_summary.completion_rate }}%</span>
+                <span class="fw-semibold dt-mono">{{ weekly_plan_summary.completion_rate }}%</span>
               {% else %}
                 <span class="review-muted">Sem plano</span>
               {% endif %}
@@ -328,14 +322,14 @@
           <h2 class="h6 fw-bold mb-3">Histórico Cumulativo</h2>
           <div class="review-subcard p-2 mb-2">
             <div class="small review-muted">Até esta semana</div>
-            <div class="fw-semibold">{{ cumulative_until_week.total_duration_label }}</div>
+            <div class="fw-semibold dt-mono">{{ cumulative_until_week.total_duration_label }}</div>
             <div class="small review-muted">
               {{ cumulative_until_week.completed_sessions }} sessão(ões) · {{ cumulative_until_week.completed_topics }} tópico(s)
             </div>
           </div>
           <div class="review-subcard p-2">
             <div class="small review-muted">Histórico geral</div>
-            <div class="fw-semibold">{{ cumulative_all_time.total_duration_label }}</div>
+            <div class="fw-semibold dt-mono">{{ cumulative_all_time.total_duration_label }}</div>
             <div class="small review-muted">
               {{ cumulative_all_time.study_days }} dia(s) · {{ cumulative_all_time.completed_subjects }} matéria(s) / {{ cumulative_all_time.completed_topics }} tópico(s)
             </div>
