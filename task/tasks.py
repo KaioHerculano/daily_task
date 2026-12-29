@@ -12,12 +12,12 @@ from django.utils import timezone
 from utils.email import send_email_message
 
 from .ai.providers import AIProviderError
+from .models import DailyReminderLog, StudySession, TaskDay, WeeklyPlan
 from .services import (
     generate_weekly_insight_for_user,
     generate_weekly_plan_with_status,
     get_week_bounds,
 )
-from .models import DailyReminderLog, StudySession, TaskDay, WeeklyPlan
 
 logger = logging.getLogger(__name__)
 
@@ -250,5 +250,3 @@ def send_weekly_plan_email(self, user_id, plan_id=None, status="success"):
         html_email=html_email,
         log_prefix=f"[PLANNER_EMAIL] ({status})",
     )
-
-

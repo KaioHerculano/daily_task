@@ -1,7 +1,9 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
+from django.urls import reverse
 from faker import Faker
 
+from accounts.forms import UserProfileForm
 from accounts.services import update_user_profile
 
 fake = Faker()
@@ -53,10 +55,6 @@ class UserProfileTest(TestCase):
         self.assertEqual(user.profile.weekly_goal, data["weekly_goal"])
         self.assertEqual(user.profile.daily_study_minutes_weekday, 90)
         self.assertEqual(user.profile.daily_study_minutes_weekend, 120)
-
-
-from django.urls import reverse
-from accounts.forms import UserProfileForm
 
 
 class ProfileViewAndFormTest(TestCase):

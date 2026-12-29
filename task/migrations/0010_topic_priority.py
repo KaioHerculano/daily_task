@@ -6,13 +6,22 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('task', '0009_complete_study_items'),
+        ("task", "0009_complete_study_items"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='topic',
-            name='priority',
-            field=models.CharField(choices=[('HIGH', 'Extremamente Importante'), ('MEDIUM', 'Média Importância'), ('LOW', 'Baixa Importância')], db_index=True, default='MEDIUM', max_length=10),
+            model_name="topic",
+            name="priority",
+            field=models.CharField(
+                choices=[
+                    ("HIGH", "Extremamente Importante"),
+                    ("MEDIUM", "Média Importância"),
+                    ("LOW", "Baixa Importância"),
+                ],
+                db_index=True,
+                default="MEDIUM",
+                max_length=10,
+            ),
         ),
     ]

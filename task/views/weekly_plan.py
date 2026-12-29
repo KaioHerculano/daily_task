@@ -14,10 +14,9 @@ logger = logging.getLogger(__name__)
 
 
 def _wants_json(request) -> bool:
-    return (
-        request.headers.get("x-requested-with") == "XMLHttpRequest"
-        or "application/json" in request.headers.get("Accept", "")
-    )
+    return request.headers.get(
+        "x-requested-with"
+    ) == "XMLHttpRequest" or "application/json" in request.headers.get("Accept", "")
 
 
 class WeeklyPlanGenerateView(LoginRequiredMixin, View):
@@ -30,7 +29,10 @@ class WeeklyPlanGenerateView(LoginRequiredMixin, View):
                 return JsonResponse(
                     {
                         "status": "error",
-                        "message": "Aguarde 60 segundos antes de solicitar uma nova geração de plano.",
+                        "message": (
+                            "Aguarde 60 segundos antes de solicitar "
+                            "uma nova geração de plano."
+                        ),
                     },
                     status=429,
                 )
@@ -47,7 +49,10 @@ class WeeklyPlanGenerateView(LoginRequiredMixin, View):
                 return JsonResponse(
                     {
                         "status": "error",
-                        "message": "Nenhum tópico pendente encontrado para gerar o plano semanal.",
+                        "message": (
+                            "Nenhum tópico pendente encontrado para "
+                            "gerar o plano semanal."
+                        ),
                     },
                     status=400,
                 )

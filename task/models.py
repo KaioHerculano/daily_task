@@ -223,9 +223,7 @@ class WeeklyPlanItem(models.Model):
         SATURDAY = 5, "Sábado"
         SUNDAY = 6, "Domingo"
 
-    plan = models.ForeignKey(
-        WeeklyPlan, on_delete=models.CASCADE, related_name="items"
-    )
+    plan = models.ForeignKey(WeeklyPlan, on_delete=models.CASCADE, related_name="items")
     day_of_week = models.PositiveSmallIntegerField(
         choices=DayOfWeek.choices,
         validators=[MinValueValidator(0), MaxValueValidator(6)],
@@ -249,5 +247,5 @@ class WeeklyPlanItem(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.plan.user.username} - {self.get_day_of_week_display()} - {self.topic.name}"
-
+        day_label = self.get_day_of_week_display()
+        return f"{self.plan.user.username} - {day_label} - {self.topic.name}"

@@ -4,10 +4,7 @@ from django.shortcuts import redirect
 from django.views.generic import TemplateView
 
 from task.forms import SubjectForm, TaskDayForm, TopicForm
-from task.services import (
-    get_completed_studies_context,
-    get_study_dashboard_context,
-)
+from task.services import get_completed_studies_context, get_study_dashboard_context
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):

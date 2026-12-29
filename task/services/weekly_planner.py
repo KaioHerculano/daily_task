@@ -1,6 +1,6 @@
+import logging
 from dataclasses import dataclass
 from datetime import date, timedelta
-import logging
 
 from django.contrib.auth.models import User
 from django.db import models, transaction
@@ -99,9 +99,7 @@ def build_planner_context(user, week_start=None):
 def _resolve_day_budgets(context: PlannerContext) -> dict[int, int]:
     budgets = {
         day: (
-            context.weekday_minutes
-            if day < WEEKDAY_COUNT
-            else context.weekend_minutes
+            context.weekday_minutes if day < WEEKDAY_COUNT else context.weekend_minutes
         )
         for day in range(DAYS_IN_WEEK)
     }
@@ -251,7 +249,8 @@ def try_generate_with_ai(context):
         return validate_weekly_planner_response(response_json, context.valid_topic_ids)
     except (AIProviderError, ValueError) as exc:
         logger.warning(
-            "Weekly planner AI generation failed for user_id=%s, falling back to deterministic plan: %s",
+            "Weekly planner AI generation failed for user_id=%s, "
+            "falling back to deterministic plan: %s",
             context.user.id,
             exc,
         )
@@ -296,7 +295,9 @@ def generate_weekly_plan_with_status(user, week_start=None, force_refresh=False)
     if reused_plan:
         return reused_plan, True
 
-    items_data = try_generate_with_ai(context) or build_deterministic_weekly_plan(context)
+    items_data = try_generate_with_ai(context) or build_deterministic_weekly_plan(
+        context
+    )
     return persist_weekly_plan(context, items_data), True
 
 

@@ -112,7 +112,10 @@ class StudyServicesTest(TestCase):
         self.assertEqual(stopped_session.next_step, "Practice exercises.")
 
         from django.utils import timezone
-        self.assertTrue(TaskDay.objects.filter(user=self.user, date=timezone.localdate()).exists())
+
+        self.assertTrue(
+            TaskDay.objects.filter(user=self.user, date=timezone.localdate()).exists()
+        )
 
     def test_stop_session_when_paused(self):
         session = start_session(self.user, self.topic.id, "Test Objective")
@@ -129,7 +132,10 @@ class StudyServicesTest(TestCase):
         self.assertIsNotNone(stopped_session.pauses.first().pause_end)
 
         from django.utils import timezone
-        self.assertTrue(TaskDay.objects.filter(user=self.user, date=timezone.localdate()).exists())
+
+        self.assertTrue(
+            TaskDay.objects.filter(user=self.user, date=timezone.localdate()).exists()
+        )
 
     def test_stop_session_fails_if_not_active(self):
         with self.assertRaises(SessionNotActiveError):

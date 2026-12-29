@@ -14,14 +14,12 @@ from task.ai.prompts.weekly_planner import (
 from task.ai.providers import AIProviderError
 from task.models import Subject, Topic, WeeklyPlan, WeeklyPlanItem
 from task.services.weekly_planner import (
-    PlannerContext,
     build_deterministic_weekly_plan,
     build_planner_context,
     can_reuse_previous_plan,
     generate_weekly_plan_with_ai,
     generate_weekly_plan_with_status,
     get_user_pending_topics,
-    persist_weekly_plan,
     replicate_weekly_plan,
     try_generate_with_ai,
     try_reuse_previous_plan,
@@ -143,7 +141,9 @@ class WeeklyPlannerPromptTest(TestCase):
 class WeeklyPlannerServiceTest(TestCase):
 
     def setUp(self):
-        self.user = User.objects.create_user(username="planner_user", password="password")
+        self.user = User.objects.create_user(
+            username="planner_user", password="password"
+        )
         self.subject = Subject.objects.create(user=self.user, name="Engineering")
         self.topic_high = Topic.objects.create(
             subject=self.subject, name="Algorithms", priority=Topic.Priority.HIGH
@@ -177,7 +177,9 @@ class WeeklyPlannerServiceTest(TestCase):
         self.assertEqual(len(context.high_priority_topics), 1)
         self.assertEqual(len(context.other_topics), 1)
         self.assertTrue(context.has_topics)
-        self.assertEqual(context.valid_topic_ids, {self.topic_high.id, self.topic_med.id})
+        self.assertEqual(
+            context.valid_topic_ids, {self.topic_high.id, self.topic_med.id}
+        )
 
     def test_build_deterministic_weekly_plan_allocates_high_priority_every_day(self):
         context = build_planner_context(self.user, self.week_start)
@@ -189,12 +191,12 @@ class WeeklyPlannerServiceTest(TestCase):
         }
         self.assertEqual(days_with_high, {0, 1, 2, 3, 4, 5, 6})
 
-    def test_build_deterministic_weekly_plan_allocates_other_topics_in_remaining_time(self):
+    def test_build_deterministic_weekly_plan_allocates_other_topics_in_remaining_time(
+        self,
+    ):
         context = build_planner_context(self.user, self.week_start)
         items = build_deterministic_weekly_plan(context)
-        med_items = [
-            item for item in items if item["topic_id"] == self.topic_med.id
-        ]
+        med_items = [item for item in items if item["topic_id"] == self.topic_med.id]
         self.assertGreater(len(med_items), 0)
 
     def test_can_reuse_previous_plan_true_when_topics_match(self):
@@ -398,15 +400,7 @@ class WeeklyPlannerServiceTest(TestCase):
     def test_generate_weekly_plan_fallback_on_invalid_json(self, mock_urlopen):
         mock_response = MagicMock()
         mock_response.read.return_value = json.dumps(
-            {
-                "choices": [
-                    {
-                        "message": {
-                            "content": "Not a json response"
-                        }
-                    }
-                ]
-            }
+            {"choices": [{"message": {"content": "Not a json response"}}]}
         ).encode("utf-8")
         mock_urlopen.return_value.__enter__.return_value = mock_response
 
@@ -430,7 +424,9 @@ class WeeklyPlannerServiceTest(TestCase):
         self.assertIn("falling back to deterministic plan", cm.output[0])
 
     def test_generate_weekly_plan_with_status_distinguishes_created_and_existing(self):
-        with patch("task.services.weekly_planner.try_generate_with_ai", return_value=None):
+        with patch(
+            "task.services.weekly_planner.try_generate_with_ai", return_value=None
+        ):
             plan, created = generate_weekly_plan_with_status(self.user, self.week_start)
             self.assertIsNotNone(plan)
             self.assertTrue(created)

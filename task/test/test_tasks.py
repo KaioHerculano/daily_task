@@ -152,7 +152,9 @@ class WeeklyPlanTaskTest(TestCase):
         email = mail.outbox[0]
         self.assertEqual(email.to, [self.user.email])
         self.assertEqual(email.subject, "Seu plano de estudos semanal está pronto!")
-        self.assertIn("Seu plano estratégico de estudos para esta semana foi gerado", email.body)
+        self.assertIn(
+            "Seu plano estratégico de estudos para esta semana foi gerado", email.body
+        )
         self.assertEqual(len(email.alternatives), 1)
         self.assertIn("Acessar Meu Plano Semanal", email.alternatives[0][0])
 
@@ -184,5 +186,3 @@ class WeeklyPlanTaskTest(TestCase):
         mock_send.side_effect = RuntimeError("SMTP connection failed")
         with self.assertRaises(RuntimeError):
             send_weekly_plan_email(self.user.id, plan_id=None, status="success")
-
-

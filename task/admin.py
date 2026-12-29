@@ -12,6 +12,7 @@ from .models import (
     WeeklyPlanItem,
 )
 
+
 @admin.register(Topic)
 class TopicAdmin(admin.ModelAdmin):
     list_display = ("name", "subject", "priority", "is_active", "completed_at")
@@ -56,4 +57,3 @@ admin.site.register(TaskDay)
 admin.site.register(DailyReminderLog)
 admin.site.register(StudyInsight)
 admin.site.register(SessionPause)
-

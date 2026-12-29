@@ -24,4 +24,3 @@ class JournalValidationError(TimerPersistenceError):
 
 class InvalidPlanItemError(TimerPersistenceError):
     pass
-
