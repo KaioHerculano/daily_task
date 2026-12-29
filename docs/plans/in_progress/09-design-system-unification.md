@@ -30,9 +30,9 @@ Aplicar a identidade visual da landing page (`matte dark navy` com destaque em a
   - `style(ui): unify base design tokens, typography, responsive navbar, and timer widget`
 
 ### PR 2: Telas de Autenticação e Perfil
-- [ ] Redesenhar `accounts/templates/registration/login.html` e `register.html` no padrão matte navy (`--dt-surface`, borda `1px`, inputs com foco `#3b82f6`, títulos `Space Grotesk`).
-- [ ] Redesenhar `password_reset_form.html`, `password_reset_done.html`, `password_reset_confirm.html` e `password_reset_complete.html`.
-- [ ] Alinhar `accounts/templates/profile.html` aos tokens `--dt-*` e à tipografia unificada.
+- [x] Redesenhar `accounts/templates/registration/login.html` e `register.html` no padrão matte navy (`--dt-surface`, borda `1px`, inputs com foco `#3b82f6`, títulos `Space Grotesk`).
+- [x] Redesenhar `password_reset_form.html`, `password_reset_done.html`, `password_reset_confirm.html` e `password_reset_complete.html`.
+- [x] Alinhar `accounts/templates/profile.html` aos tokens `--dt-*` e à tipografia unificada.
 
 ### PR 3: Telas Internas (Dashboard, Resumo Semanal e Concluídos)
 - [ ] Alinhar `app/templates/home.html`, `app/templates/weekly_review.html` e `app/templates/completed_studies.html` aos tokens `--dt-*` e aplicar `dt-mono` nos KPIs, horas e contadores.
