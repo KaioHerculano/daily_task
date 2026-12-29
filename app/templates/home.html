@@ -571,6 +571,63 @@
             <canvas id="monthlyChart"></canvas>
           </div>
         </article>
+
+        <div class="tw-grid tw-grid-cols-1 tw-gap-6 lg:tw-grid-cols-2">
+          <article class="tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-6 tw-shadow-soft">
+            <h2 class="tw-text-lg tw-font-semibold tw-text-slate-950">Tópicos para revisar</h2>
+            <div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">
+              {% if delayed_topics %}
+                {% for topic in delayed_topics %}
+                  <span class="tw-rounded-full tw-bg-amber-50 tw-px-3 tw-py-1 tw-text-xs tw-font-medium tw-text-amber-700">{{ topic.subject.name }} · {{ topic.name }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="tw-text-sm tw-text-slate-500">Nenhum tópico atrasado.</span>
+              {% endif %}
+            </div>
+          </article>
+
+          <article class="tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-6 tw-shadow-soft">
+            <div class="tw-flex tw-flex-col tw-gap-3 sm:tw-flex-row sm:tw-items-start sm:tw-justify-between">
+              <div>
+                <h2 class="tw-text-lg tw-font-semibold tw-text-slate-950">Calendário</h2>
+                <p class="tw-mt-1 tw-text-sm tw-text-slate-500">{{ total_studied }} de {{ total_days }} dias estudados</p>
+              </div>
+              <form method="get" class="tw-flex tw-flex-wrap tw-gap-2">
+                <input type="hidden" name="start_year" value="{{ start_year }}">
+                <input type="hidden" name="end_year" value="{{ end_year }}">
+                <select name="month" class="tw-h-9 tw-rounded-lg tw-border tw-border-slate-200 tw-px-3 tw-text-sm tw-outline-none focus:tw-border-blue-500">
+                  {% for month in months %}
+                    <option value="{{ month }}" {% if month == selected_month %}selected{% endif %}>{{ month }}</option>
+                  {% endfor %}
+                </select>
+                <select name="year" class="tw-h-9 tw-rounded-lg tw-border tw-border-slate-200 tw-px-3 tw-text-sm tw-outline-none focus:tw-border-blue-500">
+                  {% for year in years %}
+                    <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="tw-h-9 tw-rounded-lg tw-bg-blue-600 tw-px-3 tw-text-sm tw-font-medium tw-text-white hover:tw-bg-blue-700">Filtrar</button>
+              </form>
+            </div>
+            <div class="tw-mt-4 tw-grid tw-grid-cols-7 tw-gap-2">
+              <div class="tw-text-xs tw-font-medium tw-text-slate-500">Dom</div>
+              <div class="tw-text-xs tw-font-medium tw-text-slate-500">Seg</div>
+              <div class="tw-text-xs tw-font-medium tw-text-slate-500">Ter</div>
+              <div class="tw-text-xs tw-font-medium tw-text-slate-500">Qua</div>
+              <div class="tw-text-xs tw-font-medium tw-text-slate-500">Qui</div>
+              <div class="tw-text-xs tw-font-medium tw-text-slate-500">Sex</div>
+              <div class="tw-text-xs tw-font-medium tw-text-slate-500">Sáb</div>
+              {% for item in calendar_days %}
+                {% if item.day %}
+                  <div class="tw-flex tw-h-9 tw-items-center tw-justify-center tw-rounded-lg tw-text-xs tw-font-medium {% if item.studied %}tw-bg-blue-600 tw-text-white{% else %}tw-bg-slate-100 tw-text-slate-400{% endif %}" title="{{ item.day|date:'d/m/Y' }}">
+                    {{ item.day.day }}
+                  </div>
+                {% else %}
+                  <div class="tw-h-9"></div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </article>
+        </div>
       </div>
 
       <aside class="tw-space-y-6 xl:tw-col-span-5">
@@ -660,61 +717,6 @@
             {% else %}
               <p class="tw-rounded-xl tw-border tw-border-dashed tw-border-slate-300 tw-p-4 tw-text-sm tw-text-slate-500">Nenhuma matéria cadastrada.</p>
             {% endif %}
-          </div>
-        </article>
-
-        <article class="tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-6 tw-shadow-soft">
-          <h2 class="tw-text-lg tw-font-semibold tw-text-slate-950">Tópicos para revisar</h2>
-          <div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">
-            {% if delayed_topics %}
-              {% for topic in delayed_topics %}
-                <span class="tw-rounded-full tw-bg-amber-50 tw-px-3 tw-py-1 tw-text-xs tw-font-medium tw-text-amber-700">{{ topic.subject.name }} · {{ topic.name }}</span>
-              {% endfor %}
-            {% else %}
-              <span class="tw-text-sm tw-text-slate-500">Nenhum tópico atrasado.</span>
-            {% endif %}
-          </div>
-        </article>
-
-        <article class="tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-6 tw-shadow-soft">
-          <div class="tw-flex tw-flex-col tw-gap-3 sm:tw-flex-row sm:tw-items-start sm:tw-justify-between">
-            <div>
-              <h2 class="tw-text-lg tw-font-semibold tw-text-slate-950">Calendário</h2>
-              <p class="tw-mt-1 tw-text-sm tw-text-slate-500">{{ total_studied }} de {{ total_days }} dias estudados</p>
-            </div>
-            <form method="get" class="tw-flex tw-flex-wrap tw-gap-2">
-              <input type="hidden" name="start_year" value="{{ start_year }}">
-              <input type="hidden" name="end_year" value="{{ end_year }}">
-              <select name="month" class="tw-h-9 tw-rounded-lg tw-border tw-border-slate-200 tw-px-3 tw-text-sm tw-outline-none focus:tw-border-blue-500">
-                {% for month in months %}
-                  <option value="{{ month }}" {% if month == selected_month %}selected{% endif %}>{{ month }}</option>
-                {% endfor %}
-              </select>
-              <select name="year" class="tw-h-9 tw-rounded-lg tw-border tw-border-slate-200 tw-px-3 tw-text-sm tw-outline-none focus:tw-border-blue-500">
-                {% for year in years %}
-                  <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
-                {% endfor %}
-              </select>
-              <button type="submit" class="tw-h-9 tw-rounded-lg tw-bg-blue-600 tw-px-3 tw-text-sm tw-font-medium tw-text-white hover:tw-bg-blue-700">Filtrar</button>
-            </form>
-          </div>
-          <div class="tw-mt-4 tw-grid tw-grid-cols-7 tw-gap-2">
-            <div class="tw-text-xs tw-font-medium tw-text-slate-500">Dom</div>
-            <div class="tw-text-xs tw-font-medium tw-text-slate-500">Seg</div>
-            <div class="tw-text-xs tw-font-medium tw-text-slate-500">Ter</div>
-            <div class="tw-text-xs tw-font-medium tw-text-slate-500">Qua</div>
-            <div class="tw-text-xs tw-font-medium tw-text-slate-500">Qui</div>
-            <div class="tw-text-xs tw-font-medium tw-text-slate-500">Sex</div>
-            <div class="tw-text-xs tw-font-medium tw-text-slate-500">Sáb</div>
-            {% for item in calendar_days %}
-              {% if item.day %}
-                <div class="tw-flex tw-h-9 tw-items-center tw-justify-center tw-rounded-lg tw-text-xs tw-font-medium {% if item.studied %}tw-bg-blue-600 tw-text-white{% else %}tw-bg-slate-100 tw-text-slate-400{% endif %}" title="{{ item.day|date:'d/m/Y' }}">
-                  {{ item.day.day }}
-                </div>
-              {% else %}
-                <div class="tw-h-9"></div>
-              {% endif %}
-            {% endfor %}
           </div>
         </article>
       </aside>
