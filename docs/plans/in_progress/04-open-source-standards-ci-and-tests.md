@@ -26,20 +26,20 @@ Elevar o padrao de apresentacao do repositorio para recrutadores e contribuidore
 ## Roteiro de PRs e Checklist de Execucao
 
 ### PR 1: Correcao de Onboarding (`.env.example`, `README.md`, `Makefile` e Higiene)
-- [ ] Corrigir `.env.example`:
+- [x] Corrigir `.env.example`:
   - `POSTGRES_HOST=daily_task_db` (alinhado ao `docker-compose.yml`)
   - `EMAIL_PORT=587` (evitar `ValueError` no `cast=int` em `settings.py`)
   - `BASE_URL=http://localhost:8002` e `CSRF_TRUSTED_ORIGINS=http://localhost:8002` como padrao de desenvolvimento local.
-- [ ] Atualizar `README.md`:
+- [x] Atualizar `README.md`:
   - Corrigir badge de versao do Django para `5.2`.
   - Corrigir secao de banco de dados (PostgreSQL via Docker Compose / local, removendo mencao desatualizada a SQLite).
   - Atualizar porta de acesso Docker para `http://localhost:8002` e alinhar o bloco `.env` de exemplo.
-- [ ] Reescrever `Makefile` especifico para o `daily_task`:
+- [x] Reescrever `Makefile` especifico para o `daily_task`:
   - Remover referencia a `"Makefile projeto Api-Shipay"`.
   - Remover sintaxe Windows (`>nul 2>&1`) e comandos inexistentes (`db_population`, `seed_roles`, `seed_claims`, `seed_users`).
   - Adicionar target `lint` (`flake8`, `black --check .`, `isort --check-only .`) alinhado ao `README.md`.
   - Atualizar `MIN_COVERAGE` de `50` para `80`.
-- [ ] Adicionar `LICENSE` (MIT) na raiz do repositorio e incluir `.DS_Store` no `.gitignore`.
+- [x] Adicionar `LICENSE` (MIT) na raiz do repositorio e incluir `.DS_Store` no `.gitignore`.
 - Commits sugeridos:
   - `docs(env): align .env.example and README with docker-compose configuration`
   - `chore(makefile): rewrite Makefile for daily_task and add lint target`
