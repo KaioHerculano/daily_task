@@ -6,7 +6,7 @@
   <style>
     @page {
       size: A4;
-      margin: 1.8cm;
+      margin: 2cm;
       @bottom-right {
         content: "Página " counter(page) " de " counter(pages);
         font-family: DejaVu Sans, Arial, sans-serif;
@@ -21,15 +21,15 @@
 
     body {
       font-family: DejaVu Sans, Arial, sans-serif;
-      font-size: 10pt;
-      line-height: 1.6;
+      font-size: 10.5pt;
+      line-height: 1.72;
       color: #0f172a;
       margin: 0;
     }
 
     .header {
       border-bottom: 2px solid #2563eb;
-      padding-bottom: 10px;
+      padding-bottom: 12px;
       margin-bottom: 16px;
     }
 
@@ -46,73 +46,52 @@
       margin: 0;
     }
 
-    h2 {
-      font-size: 12pt;
-      color: #1d4ed8;
-      margin: 18px 0 8px 0;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
+    .kpi-strip {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
     }
 
-    h3 {
-      font-size: 10.5pt;
+    .kpi-strip td {
+      padding: 8px 10px;
+      border-right: 1px solid #e2e8f0;
+      vertical-align: top;
+      width: 25%;
+    }
+
+    .kpi-strip td:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 7.8pt;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    .kpi-value {
+      font-size: 10pt;
+      font-weight: 700;
       color: #0f172a;
-      margin: 12px 0 4px 0;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      color: #1d4ed8;
+      margin: 0 0 12px 0;
     }
 
     .prose p {
-      margin: 0 0 10px 0;
+      margin: 0 0 12px 0;
       text-align: justify;
     }
 
-    .metrics-grid {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 9pt;
-    }
-
-    .metrics-grid th,
-    .metrics-grid td {
-      border: 1px solid #cbd5e1;
-      padding: 6px 8px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .metrics-grid th {
-      background: #1e293b;
-      color: #ffffff;
-      font-weight: 700;
-      width: 34%;
-    }
-
-    .delivery-item,
-    .topic-block {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      break-inside: avoid;
-    }
-
-    .session-item {
-      border-top: 1px solid #e2e8f0;
-      padding-top: 6px;
-      margin-top: 6px;
-      font-size: 9pt;
-    }
-
-    .session-item:first-child {
-      border-top: none;
-      padding-top: 0;
-      margin-top: 0;
-    }
-
-    .muted {
-      color: #475569;
-      font-size: 8.8pt;
+    .prose p:last-child {
+      margin-bottom: 0;
     }
   </style>
 </head>
@@ -124,6 +103,27 @@
     </p>
   </div>
 
+  <table class="kpi-strip">
+    <tr>
+      <td>
+        <div class="kpi-label">Tempo na semana</div>
+        <div class="kpi-value">{{ executive_summary.total_duration_label }}</div>
+      </td>
+      <td>
+        <div class="kpi-label">Constância</div>
+        <div class="kpi-value">{{ executive_summary.study_days }} dia(s) · {{ executive_summary.completed_sessions }} sessão(ões)</div>
+      </td>
+      <td>
+        <div class="kpi-label">Entregas</div>
+        <div class="kpi-value">{{ deliveries.total_deliveries }} concluída(s)</div>
+      </td>
+      <td>
+        <div class="kpi-label">Acumulado geral</div>
+        <div class="kpi-value">{{ cumulative_all_time.total_duration_label }}</div>
+      </td>
+    </tr>
+  </table>
+
   <h2>Resumo da Semana</h2>
   <div class="prose">
     {% if narrative_summary %}
@@ -132,85 +132,5 @@
       <p>Nenhuma atividade registrada neste período.</p>
     {% endif %}
   </div>
-
-  <h2>Métricas e Acumulado</h2>
-  <table class="metrics-grid">
-    <tr>
-      <th>Tempo líquido na semana</th>
-      <td>{{ executive_summary.total_duration_label }} ({{ executive_summary.study_days }} dia(s) · {{ executive_summary.completed_sessions }} sessão(ões))</td>
-    </tr>
-    <tr>
-      <th>Planejado vs. realizado</th>
-      <td>
-        {% if weekly_plan_summary.has_plan %}
-          {{ weekly_plan_summary.completed_items }}/{{ weekly_plan_summary.planned_items }} itens ({{ weekly_plan_summary.completion_rate }}%)
-        {% else %}
-          Sem plano semanal cadastrado
-        {% endif %}
-      </td>
-    </tr>
-    <tr>
-      <th>Entregas da semana</th>
-      <td>{{ deliveries.total_deliveries }} ({{ deliveries.completed_subjects|length }} matéria(s) · {{ deliveries.completed_topics|length }} tópico(s))</td>
-    </tr>
-    <tr>
-      <th>Acumulado até esta semana</th>
-      <td>{{ cumulative_until_week.total_duration_label }} · {{ cumulative_until_week.completed_sessions }} sessão(ões) · {{ cumulative_until_week.completed_topics }} tópico(s)</td>
-    </tr>
-    <tr>
-      <th>Histórico geral</th>
-      <td>{{ cumulative_all_time.total_duration_label }} · {{ cumulative_all_time.study_days }} dia(s) · {{ cumulative_all_time.completed_subjects }} matéria(s) / {{ cumulative_all_time.completed_topics }} tópico(s)</td>
-    </tr>
-  </table>
-
-  <h2>Entregas Concluídas</h2>
-  {% if deliveries.total_deliveries == 0 %}
-    <p class="muted">Nenhuma matéria ou tópico concluído nesta semana.</p>
-  {% else %}
-    {% for subject in deliveries.completed_subjects %}
-      <div class="delivery-item">
-        <strong>Matéria: {{ subject.name }}</strong>
-        <div class="muted">{{ subject.completion_summary|default:"Sem resumo registrado." }}</div>
-      </div>
-    {% endfor %}
-    {% for topic in deliveries.completed_topics %}
-      <div class="delivery-item">
-        <strong>Tópico: {{ topic.subject_name }} / {{ topic.name }}</strong>
-        <div class="muted">{{ topic.completion_summary|default:"Sem resumo registrado." }}</div>
-      </div>
-    {% endfor %}
-  {% endif %}
-
-  <h2>Diário de Estudos e Sessões</h2>
-  {% if not study_diary %}
-    <p class="muted">Nenhuma sessão concluída nesta semana.</p>
-  {% else %}
-    {% for subject in study_diary %}
-      <h3>{{ subject.subject_name }} ({{ subject.total_duration_label }})</h3>
-      {% for topic in subject.topics %}
-        <div class="topic-block">
-          <strong>{{ topic.topic_name }}</strong>
-          <span class="muted">({{ topic.total_duration_label }})</span>
-          {% for session in topic.sessions %}
-            <div class="session-item">
-              <div>
-                <strong>[{{ session.date|date:"d/m" }}] {{ session.objective_text }}</strong>
-                <span class="muted">({{ session.net_duration_label }} | {{ session.objective_achieved_label }})</span>
-              </div>
-              {% if session.objective_result %}
-                <div>Resultado: {{ session.objective_result }}</div>
-              {% endif %}
-              {% if session.learning_note %}
-                <div>Aprendizado: {{ session.learning_note }}</div>
-              {% endif %}
-              {% if session.next_step %}
-                <div class="muted">Próximo passo: {{ session.next_step }}</div>
-              {% endif %}
-            </div>
-          {% endfor %}
-        </div>
-      {% endfor %}
-    {% endfor %}
-  {% endif %}
 </body>
 </html>
