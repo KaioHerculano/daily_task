@@ -9,11 +9,8 @@ from django.utils import timezone
 from faker import Faker
 
 from task.ai.providers import AIProviderError
-from task.services import (
-    build_weekly_study_payload,
-    generate_weekly_insight_for_user,
-)
 from task.models import StudyInsight, StudySession, Subject, Topic
+from task.services import build_weekly_study_payload, generate_weekly_insight_for_user
 
 fake = Faker()
 
@@ -139,17 +136,17 @@ class StudyInsightTest(TestCase):
     )
     @patch("task.ai.providers.request.urlopen")
     def test_openrouter_strips_markdown_json_fence(self, mock_urlopen):
+        inner_json = json.dumps(
+            {
+                "summary": "Solid.",
+                "strengths": None,
+                "risks": [],
+                "next_actions": ["Review"],
+            }
+        )
         response = MagicMock()
         response.read.return_value = json.dumps(
-            {
-                "choices": [
-                    {
-                        "message": {
-                            "content": '```json\n{"summary": "Solid.", "strengths": null, "risks": [], "next_actions": ["Review"]}\n```'
-                        }
-                    }
-                ]
-            }
+            {"choices": [{"message": {"content": f"```json\n{inner_json}\n```"}}]}
         ).encode("utf-8")
         mock_urlopen.return_value.__enter__.return_value = response
 

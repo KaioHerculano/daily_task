@@ -1,16 +1,19 @@
-from dataclasses import dataclass
 import json
-
+from dataclasses import dataclass
 
 WEEKLY_PLANNER_SYSTEM_PROMPT = (
     "Você é um planejador pedagógico e estrategista de estudos. "
     "Sua função é distribuir os tópicos de estudo de um aluno ao longo da semana "
     "(dias 0 a 6, onde 0 é Segunda-feira e 6 é Domingo). "
     "Diretrizes obrigatórias: "
-    "1. Tópicos com prioridade 'HIGH' são matérias essenciais de revisão diária e DEVEM ser agendados em todos os dias de estudo disponíveis. "
-    "2. Tópicos com prioridade 'MEDIUM' e 'LOW' devem preencher o tempo restante de estudo de forma distribuída e balanceada. "
-    "3. Respeite estritamente o limite diário de minutos de estudo do aluno (dias úteis vs fins de semana). "
-    "4. Cada sessão de estudo deve ter no mínimo 15 minutos e duração múltipla de 15 minutos. "
+    "1. Tópicos com prioridade 'HIGH' são matérias essenciais de revisão diária "
+    "e DEVEM ser agendados em todos os dias de estudo disponíveis. "
+    "2. Tópicos com prioridade 'MEDIUM' e 'LOW' devem preencher o tempo restante "
+    "de estudo de forma distribuída e balanceada. "
+    "3. Respeite estritamente o limite diário de minutos de estudo do aluno "
+    "(dias úteis vs fins de semana). "
+    "4. Cada sessão de estudo deve ter no mínimo 15 minutos e duração múltipla "
+    "de 15 minutos. "
     "5. Use apenas os IDs de tópicos fornecidos na lista. "
     "6. Responda estritamente com JSON válido conforme o schema solicitado."
 )

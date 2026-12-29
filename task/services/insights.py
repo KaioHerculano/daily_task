@@ -1,5 +1,5 @@
-from datetime import timedelta
 import json
+from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.utils import timezone
@@ -20,7 +20,9 @@ def _normalize_insight_field(value) -> str:
         return ""
     if isinstance(value, list):
         return "\n".join(
-            str(item).strip() for item in value if item is not None and str(item).strip()
+            str(item).strip()
+            for item in value
+            if item is not None and str(item).strip()
         )
     return str(value).strip()
 
@@ -79,7 +81,8 @@ def generate_insight_json(prompt):
         "Responda apenas com JSON válido no schema solicitado. "
         "Seja objetivo e analítico, sem floreios. "
         "Não invente problemas nem 'encha linguiça'. "
-        "Se não houver problemas, gargalos ou riscos estruturais reais identificados na semana, "
+        "Se não houver problemas, gargalos ou riscos estruturais reais "
+        "identificados na semana, "
         "você DEVE retornar o campo 'risks' estritamente como uma string vazia ('')."
     )
     return get_ai_provider().generate_json(

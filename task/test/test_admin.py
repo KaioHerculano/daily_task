@@ -53,4 +53,3 @@ class AdminRegistrationTest(TestCase):
         self.assertIn("day_of_week", item_admin.list_display)
         self.assertIn("topic", item_admin.list_display)
         self.assertIn("is_completed", item_admin.list_editable)
-

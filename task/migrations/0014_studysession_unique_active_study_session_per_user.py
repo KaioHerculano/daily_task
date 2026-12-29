@@ -7,13 +7,17 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('task', '0013_alter_subject_color'),
+        ("task", "0013_alter_subject_color"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AddConstraint(
-            model_name='studysession',
-            constraint=models.UniqueConstraint(condition=models.Q(('status__in', ['IN_PROGRESS', 'PAUSED'])), fields=('user',), name='unique_active_study_session_per_user'),
+            model_name="studysession",
+            constraint=models.UniqueConstraint(
+                condition=models.Q(("status__in", ["IN_PROGRESS", "PAUSED"])),
+                fields=("user",),
+                name="unique_active_study_session_per_user",
+            ),
         ),
     ]

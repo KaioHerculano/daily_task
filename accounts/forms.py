@@ -5,6 +5,8 @@ from django.template.loader import render_to_string
 
 from app.tasks import send_email_task
 
+from .models import UserProfile
+
 
 class UserRegisterForm(UserCreationForm):
     email = forms.EmailField()
@@ -20,9 +22,6 @@ class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["username", "email"]
-
-
-from .models import UserProfile
 
 
 class UserProfileForm(forms.ModelForm):

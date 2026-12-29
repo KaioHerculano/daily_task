@@ -64,5 +64,8 @@ jobs:
           poetry config virtualenvs.create false
           poetry install --no-interaction --no-root
 
+      - name: Rodar Lint
+        run: make lint
+
       - name: Rodar Testes e Coverage
         run: make test-coverage

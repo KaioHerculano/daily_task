@@ -35,7 +35,11 @@ class TopicFormTest(TestCase):
 
     def test_topic_form_invalid_priority(self):
         form = TopicForm(
-            data={"subject": self.subject.id, "name": "Invalid", "priority": "CRITICAL"},
+            data={
+                "subject": self.subject.id,
+                "name": "Invalid",
+                "priority": "CRITICAL",
+            },
             user=self.user,
         )
         self.assertFalse(form.is_valid())

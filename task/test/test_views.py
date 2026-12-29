@@ -118,13 +118,15 @@ class WeeklyPlanGenerateViewTest(TestCase):
         mock_plan = MagicMock(id=42)
         mock_generate.return_value = mock_plan
 
-        response = self.client.post(
-            self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
-        )
+        response = self.client.post(self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.json(),
-            {"status": "success", "message": "Plano semanal gerado com sucesso!", "plan_id": 42},
+            {
+                "status": "success",
+                "message": "Plano semanal gerado com sucesso!",
+                "plan_id": 42,
+            },
         )
         mock_generate.assert_called_once_with(self.user, force_refresh=True)
 
@@ -141,9 +143,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
     def test_generate_weekly_plan_no_topics_ajax(self, mock_generate):
         mock_generate.return_value = None
 
-        response = self.client.post(
-            self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
-        )
+        response = self.client.post(self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["status"], "error")
 
@@ -160,14 +160,10 @@ class WeeklyPlanGenerateViewTest(TestCase):
         mock_plan = MagicMock(id=42)
         mock_generate.return_value = mock_plan
 
-        response1 = self.client.post(
-            self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
-        )
+        response1 = self.client.post(self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response1.status_code, 200)
 
-        response2 = self.client.post(
-            self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
-        )
+        response2 = self.client.post(self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response2.status_code, 429)
         self.assertEqual(response2.json()["status"], "error")
 
@@ -182,7 +178,9 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response2.url, reverse("dashboard"))
 
     @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
-    def test_generate_weekly_plan_acquires_rate_limit_before_ai_call(self, mock_generate):
+    def test_generate_weekly_plan_acquires_rate_limit_before_ai_call(
+        self, mock_generate
+    ):
         cache_key = f"rate_limit_weekly_plan_{self.user.id}"
 
         def check_cache_locked(*args, **kwargs):
@@ -190,9 +188,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
             return MagicMock(id=99)
 
         mock_generate.side_effect = check_cache_locked
-        response = self.client.post(
-            self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
-        )
+        response = self.client.post(self.url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response.status_code, 200)
 
 
@@ -328,5 +324,3 @@ class DashboardWeeklyNotesViewTest(TestCase):
         self.assertIn("Genetics", content)
         self.assertIn("Regerar Plano", content)
         self.assertIn("Alta", content)
-
-

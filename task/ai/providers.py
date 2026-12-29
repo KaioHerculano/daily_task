@@ -16,8 +16,7 @@ class AIProviderError(RuntimeError):
 
 
 class AIProvider(Protocol):
-    def generate_json(self, messages: list[dict]) -> dict:
-        ...
+    def generate_json(self, messages: list[dict]) -> dict: ...
 
 
 def _strip_markdown_json_fence(content: str) -> str:
@@ -75,7 +74,13 @@ class OpenRouterProvider:
         try:
             content = data["choices"][0]["message"]["content"]
             return json.loads(_strip_markdown_json_fence(content))
-        except (KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError) as exc:
+        except (
+            KeyError,
+            IndexError,
+            TypeError,
+            AttributeError,
+            json.JSONDecodeError,
+        ) as exc:
             raise AIProviderError("AI provider returned invalid JSON.") from exc
 
 

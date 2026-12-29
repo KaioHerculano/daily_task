@@ -7,13 +7,22 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('task', '0012_weeklyplan_weeklyplanitem_and_more'),
+        ("task", "0012_weeklyplan_weeklyplanitem_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='subject',
-            name='color',
-            field=models.CharField(default='#000000', max_length=7, validators=[django.core.validators.RegexValidator('^#[0-9A-Fa-f]{6}$', message='Informe uma cor hexadecimal valida (ex: #2563EB).')]),
+            model_name="subject",
+            name="color",
+            field=models.CharField(
+                default="#000000",
+                max_length=7,
+                validators=[
+                    django.core.validators.RegexValidator(
+                        "^#[0-9A-Fa-f]{6}$",
+                        message="Informe uma cor hexadecimal valida (ex: #2563EB).",
+                    )
+                ],
+            ),
         ),
     ]

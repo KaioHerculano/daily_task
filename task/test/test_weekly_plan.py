@@ -18,7 +18,9 @@ from task.services import (
 class WeeklyPlanModelTest(TestCase):
 
     def setUp(self):
-        self.user = User.objects.create_user(username="planner_user", password="password")
+        self.user = User.objects.create_user(
+            username="planner_user", password="password"
+        )
         self.week_start = date(2026, 10, 5)
         self.week_end = date(2026, 10, 11)
 
@@ -48,7 +50,9 @@ class WeeklyPlanModelTest(TestCase):
             )
 
     def test_different_users_can_have_plan_same_week(self):
-        other_user = User.objects.create_user(username="other_user", password="password")
+        other_user = User.objects.create_user(
+            username="other_user", password="password"
+        )
         plan1 = WeeklyPlan.objects.create(
             user=self.user,
             week_start=self.week_start,
@@ -157,8 +161,12 @@ class WeeklyPlanItemModelTest(TestCase):
 class WeeklyPlanServicesTest(TestCase):
 
     def setUp(self):
-        self.user = User.objects.create_user(username="service_user", password="password")
-        self.other_user = User.objects.create_user(username="other_service_user", password="password")
+        self.user = User.objects.create_user(
+            username="service_user", password="password"
+        )
+        self.other_user = User.objects.create_user(
+            username="other_service_user", password="password"
+        )
         self.subject = Subject.objects.create(user=self.user, name="Physics")
         self.topic1 = Topic.objects.create(subject=self.subject, name="Mechanics")
         self.topic2 = Topic.objects.create(subject=self.subject, name="Thermodynamics")
@@ -311,4 +319,3 @@ class WeeklyPlanServicesTest(TestCase):
         self.assertEqual(context["weekly_plan_total_planned_minutes"], 0)
         self.assertEqual(context["weekly_plan_total_completed_minutes"], 0)
         self.assertEqual(context["weekly_plan_completion_percentage"], 0)
-

@@ -68,7 +68,9 @@ def get_study_dashboard_context(
     context = {}
     context.update(get_weekly_chart_data(user))
     context.update(get_calendar_data(user, month=month, year=year))
-    context.update(get_monthly_chart_data(user, start_year=start_year, end_year=end_year))
+    context.update(
+        get_monthly_chart_data(user, start_year=start_year, end_year=end_year)
+    )
     context.update(get_streak_data(user))
     context.update(get_weekly_goal_data(user))
     context.update(get_weekly_net_time(user))

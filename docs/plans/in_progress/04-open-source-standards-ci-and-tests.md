@@ -46,11 +46,11 @@ Elevar o padrao de apresentacao do repositorio para recrutadores e contribuidore
   - `chore(repo): add MIT LICENSE and ignore .DS_Store`
 
 ### PR 2: Limpeza de Dependencias e Pipeline de CI Real
-- [ ] Atualizar `pyproject.toml`:
+- [x] Atualizar `pyproject.toml`:
   - Adicionar `flake8`, `black` e `isort` ao grupo `dev`.
   - Remover `django-bootstrap5` (nao utilizado em `INSTALLED_APPS`) e pacotes redundantes de env (`dotenv`, `python-dotenv`, mantendo apenas `python-decouple`).
-- [ ] Regerar `poetry.lock` e atualizar (ou documentar remocao de) `requirements.txt` para evitar divergencias.
-- [ ] Atualizar `.github/workflows/ci.yml` para executar `make lint` antes de `make test-coverage` no job `Run Lint & Tests`.
+- [x] Regerar `poetry.lock` e atualizar (ou documentar remocao de) `requirements.txt` para evitar divergencias.
+- [x] Atualizar `.github/workflows/ci.yml` para executar `make lint` antes de `make test-coverage` no job `Run Lint & Tests`.
 - Commits sugeridos:
   - `chore(deps): add dev linters and remove unused dependencies`
   - `ci(github): run make lint step in CI workflow`
