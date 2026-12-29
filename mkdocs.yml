@@ -38,6 +38,15 @@ markdown_extensions:
 
 nav:
   - Início: index.md
+  - Primeiros Passos:
+      - Execução com Docker: getting-started/docker-setup.md
+      - Instalação Local (Poetry): getting-started/local-setup.md
+      - Variáveis de Ambiente: getting-started/environment-variables.md
+  - Arquitetura:
+      - Visão Geral: architecture/overview.md
+      - Modelo de Dados: architecture/data-model.md
+      - Tarefas Assíncronas (Celery): architecture/async-jobs.md
+      - Integração com IA: architecture/ai-integration.md
   - Planos:
       - Índice de Planos: plans/README.md
       - Em Andamento:
