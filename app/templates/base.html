@@ -143,6 +143,43 @@
         --bs-btn-active-bg: #1e293b;
         --bs-btn-active-border-color: #475569;
       }
+
+      .dt-auth-shell {
+        padding: 2rem 0 1rem;
+      }
+
+      .dt-auth-card {
+        background-color: var(--dt-surface);
+        border: 1px solid var(--dt-border-strong);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .dt-auth-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: var(--dt-accent-soft);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        color: var(--dt-accent);
+        font-size: 1.25rem;
+      }
+
+      .dt-auth-footer {
+        background-color: var(--dt-surface-soft);
+        border-top: 1px solid var(--dt-border);
+      }
+
+      .dt-section-title {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--dt-muted);
+      }
     </style>
 
     {% block styles %}{% endblock %}
