@@ -3,12 +3,17 @@ import logging
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
+from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import TemplateView
 
-from task.services import get_weekly_review_context, parse_review_week_param
+from task.services import (
+    build_weekly_review_pdf,
+    get_weekly_review_context,
+    parse_review_week_param,
+)
 from task.tasks import generate_weekly_review_for_user_task
 
 logger = logging.getLogger(__name__)
@@ -70,3 +75,17 @@ class WeeklyReviewGenerateSummaryView(LoginRequiredMixin, View):
             )
 
         return redirect(redirect_url)
+
+
+class WeeklyReviewPDFView(LoginRequiredMixin, View):
+    def get(self, request):
+        review_context = get_weekly_review_context(
+            request.user, week_param=request.GET.get("week")
+        )
+        pdf_bytes = build_weekly_review_pdf(
+            review_context, username=request.user.username
+        )
+        filename = f"resumo-semanal-{review_context['week_start_iso']}.pdf"
+        response = HttpResponse(pdf_bytes, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response

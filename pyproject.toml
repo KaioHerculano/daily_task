@@ -6,7 +6,7 @@ authors = [
     {name = "Kaio Herculano",email = "kaioherculano12@gmail.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<4"
 dependencies = [
     "asgiref (==3.8.1)",
     "celery (>=5.3.6)",
@@ -20,7 +20,8 @@ dependencies = [
     "six (==1.17.0)",
     "sqlparse (==0.5.3)",
     "tzdata (==2025.2)",
-    "whitenoise (==6.9.0)"
+    "whitenoise (==6.9.0)",
+    "weasyprint (>=70.0,<71.0)",
 ]
 
 [tool.poetry.group.dev.dependencies]

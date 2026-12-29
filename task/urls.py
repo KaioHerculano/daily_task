@@ -62,4 +62,9 @@ urlpatterns = [
         views.WeeklyReviewGenerateSummaryView.as_view(),
         name="generate_weekly_review_summary",
     ),
+    path(
+        "weekly-review/export/pdf/",
+        views.WeeklyReviewPDFView.as_view(),
+        name="weekly_review_pdf",
+    ),
 ]

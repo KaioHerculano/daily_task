@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Resumo Semanal - {{ period_label }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 2cm;
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: DejaVu Sans, Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: DejaVu Sans, Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.75;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .header {
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: 18pt;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 9.5pt;
+      color: #475569;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      color: #1d4ed8;
+      margin: 0 0 12px 0;
+    }
+
+    .prose p {
+      margin: 0 0 12px 0;
+      text-align: justify;
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 class="title">Resumo Semanal de Estudos</h1>
+    <p class="subtitle">
+      Período: {{ period_label }}{% if username %} | Usuário: {{ username }}{% endif %}
+    </p>
+  </div>
+
+  <h2>Resumo da Semana</h2>
+  <div class="prose">
+    {% if narrative_summary %}
+      {{ narrative_summary|linebreaks }}
+    {% else %}
+      <p>Nenhuma atividade registrada neste período.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

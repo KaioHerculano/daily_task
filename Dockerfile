@@ -9,7 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 ENV PATH="$POETRY_HOME/bin:$PATH"
 
-RUN apt-get update && apt-get install -y curl netcat-openbsd \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl netcat-openbsd libpango-1.0-0 libpangoft2-1.0-0 shared-mime-info fonts-dejavu-core \
     && curl -sSL https://install.python-poetry.org | python3 - \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*

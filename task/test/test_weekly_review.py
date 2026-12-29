@@ -4,7 +4,9 @@ from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -22,6 +24,7 @@ from task.models import (
 from task.services import (
     build_weekly_review_ai_prompt,
     build_weekly_review_markdown,
+    build_weekly_review_pdf,
     get_available_review_weeks,
     get_weekly_review_context,
     parse_review_week_param,
@@ -456,3 +459,54 @@ class WeeklyReviewViewAndNarrativeTest(TestCase):
         review = WeeklyStudyReview.objects.get(id=review_id)
         self.assertIn("houve dedicação ao estudo de Django", review.narrative_summary)
         self.assertEqual(StudyInsight.objects.filter(user=self.user).count(), 0)
+
+    def test_build_weekly_review_pdf_handles_special_xml_chars_and_accents(self):
+        StudySession.objects.create(
+            user=self.user,
+            topic=self.topic,
+            objective_text="Validar <escape> & acentuação",
+            learning_note="Comparação x < y & a > b em produção.",
+            status=StudySession.Status.COMPLETED,
+            start_time=_aware_dt(date(2026, 12, 23), 10, 0),
+            end_time=_aware_dt(date(2026, 12, 23), 10, 30),
+        )
+        context = get_weekly_review_context(
+            self.user, week_param=self.week_start.isoformat()
+        )
+        pdf_bytes = build_weekly_review_pdf(context, username=self.user.username)
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+        self.assertGreater(len(pdf_bytes), 1000)
+
+    def test_weekly_review_pdf_view_requires_login_and_returns_pdf(self):
+        url = f"{reverse('weekly_review_pdf')}?week={self.week_start.isoformat()}"
+        anon_res = self.client.get(url)
+        self.assertEqual(anon_res.status_code, 302)
+
+        self.client.force_login(self.user)
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res["Content-Type"], "application/pdf")
+        self.assertIn(
+            'attachment; filename="resumo-semanal-2026-12-21.pdf"',
+            res["Content-Disposition"],
+        )
+        self.assertTrue(res.content.startswith(b"%PDF-"))
+
+    def test_get_weekly_review_context_query_count_is_stable(self):
+        with CaptureQueriesContext(connection) as baseline:
+            get_weekly_review_context(self.user, week_param=self.week_start.isoformat())
+
+        for idx in range(5):
+            StudySession.objects.create(
+                user=self.user,
+                topic=self.topic,
+                objective_text=f"Sessão extra {idx}",
+                status=StudySession.Status.COMPLETED,
+                start_time=_aware_dt(date(2026, 12, 24), 9 + idx, 0),
+                end_time=_aware_dt(date(2026, 12, 24), 9 + idx, 30),
+            )
+
+        with CaptureQueriesContext(connection) as scaled:
+            get_weekly_review_context(self.user, week_param=self.week_start.isoformat())
+
+        self.assertEqual(len(scaled), len(baseline))

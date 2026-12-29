@@ -67,6 +67,7 @@ from .weekly_review import (
     normalize_week_start,
     parse_review_week_param,
 )
+from .weekly_review_pdf import build_weekly_review_pdf
 
 __all__ = [
     "ACTIVE_SESSION_STATUSES",
@@ -76,6 +77,7 @@ __all__ = [
     "build_planner_context",
     "build_weekly_review_ai_prompt",
     "build_weekly_review_markdown",
+    "build_weekly_review_pdf",
     "build_weekly_study_payload",
     "can_reuse_previous_plan",
     "complete_subject",
