@@ -6,7 +6,7 @@
 - Sessões concluídas: {{ executive_summary.completed_sessions }}
 - Objetivos: Sim ({{ executive_summary.objective_distribution.YES }}), Parcial ({{ executive_summary.objective_distribution.PARTIAL }}), Não ({{ executive_summary.objective_distribution.NO }}), Pendente ({{ executive_summary.objective_distribution.PENDING }})
 
-## Planejado vs. Realizado (Weekly Plan)
+## Planejado vs. Realizado (Plano Semanal)
 {% if weekly_plan_summary.has_plan %}- Itens concluídos: {{ weekly_plan_summary.completed_items }}/{{ weekly_plan_summary.planned_items }} ({{ weekly_plan_summary.completion_rate }}%)
 - Carga horária: {{ weekly_plan_summary.completed_duration_label }} / {{ weekly_plan_summary.planned_duration_label }}
 {% else %}- Nenhum plano semanal registrado para este período.
