@@ -13,6 +13,8 @@ help:
 	@echo "    make test-coverage   - Roda os testes e gera relatorio de cobertura"
 	@echo "    make lint            - Verifica estilo com Flake8, Black e Isort"
 	@echo "    make format          - Formata o codigo com Black, Isort e Flake8"
+	@echo "    make docs-serve      - Inicia servidor local da documentacao MkDocs"
+	@echo "    make docs-build      - Gera e valida a documentacao MkDocs (--strict)"
 
 .PHONY: install
 install:
@@ -52,3 +54,11 @@ format:
 	@poetry run black .
 	@poetry run isort --profile black .
 	@poetry run flake8
+
+.PHONY: docs-serve
+docs-serve:
+	@poetry run mkdocs serve
+
+.PHONY: docs-build
+docs-build:
+	@poetry run mkdocs build --strict

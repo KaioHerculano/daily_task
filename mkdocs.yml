@@ -1,0 +1,53 @@
+site_name: Daily Task
+site_description: Documentacao tecnica e de produto do Daily Task
+repo_url: https://github.com/KaioHerculano/daily_task
+repo_name: KaioHerculano/daily_task
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - scheme: default
+      primary: blue
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Alternar para modo escuro
+    - scheme: slate
+      primary: blue
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Alternar para modo claro
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Início: index.md
+  - Planos:
+      - Índice de Planos: plans/README.md
+      - Em Andamento:
+          - Plano 05 - Documentação com MkDocs: plans/in_progress/05-mkdocs-documentation.md
+      - Backlog:
+          - Plano 06 - Resumo Semanal Cumulativo e PDF: plans/backlog/06-weekly-study-review-page.md
+          - Plano 07 - Refinamento de Layout do Dashboard: plans/backlog/07-dashboard-layout-refinement.md
+      - Concluídos:
+          - Plano 01 - Planejador Semanal (Weekly Notes): plans/completed/01-weekly-planner.md
+          - Plano 02 - Hardening de Segurança e Validação: plans/completed/02-security-hardening-and-input-validation.md
+          - Plano 03 - Confiabilidade, Celery e Resiliência de IA: plans/completed/03-reliability-celery-and-ai-resilience.md
+          - Plano 04 - Modularização do App Task e SOLID: plans/completed/04-task-app-modularization-and-solid.md
+          - Plano 05 (Histórico) - Padrões Open Source, CI e Testes: plans/completed/05-open-source-standards-ci-and-tests.md
