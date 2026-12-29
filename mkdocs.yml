@@ -54,8 +54,6 @@ nav:
       - Contribuição: guides/contributing.md
   - Planos:
       - Índice de Planos: plans/README.md
-      - Em Andamento:
-          - Plano 05 - Documentação com MkDocs: plans/in_progress/05-mkdocs-documentation.md
       - Backlog:
           - Plano 06 - Resumo Semanal Cumulativo e PDF: plans/backlog/06-weekly-study-review-page.md
           - Plano 07 - Refinamento de Layout do Dashboard: plans/backlog/07-dashboard-layout-refinement.md
@@ -65,3 +63,4 @@ nav:
           - Plano 03 - Confiabilidade, Celery e Resiliência de IA: plans/completed/03-reliability-celery-and-ai-resilience.md
           - Plano 04 - Modularização do App Task e SOLID: plans/completed/04-task-app-modularization-and-solid.md
           - Plano 05 (Histórico) - Padrões Open Source, CI e Testes: plans/completed/05-open-source-standards-ci-and-tests.md
+          - Plano 05 - Documentação com MkDocs: plans/completed/05-mkdocs-documentation.md
