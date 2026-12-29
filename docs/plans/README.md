@@ -25,13 +25,12 @@ Ao iniciar um plano, mova o arquivo correspondente de `backlog/` para `in_progre
 
 ### Backlog
 
-5. `05-mkdocs-documentation.md` - Documentacao completa do `daily_task` com MkDocs + Material, integrando guias, arquitetura e os planos de `docs/plans/`, com validacao no CI e deploy no GitHub Pages.
 6. `06-weekly-study-review-page.md` - Tela de resumo semanal detalhado e cumulativo (disponivel na segunda-feira) com historico de semanas anteriores, copia em Markdown e exportacao em PDF via ReportLab.
 7. `07-dashboard-layout-refinement.md` - Reorganizacao do layout do dashboard movendo `Tópicos para revisar` e `Calendário` lado a lado abaixo de `Tendência mensal`.
 
 ### Em Andamento (`in_progress`)
 
-1. `04-open-source-standards-ci-and-tests.md` - Alinhamento de `.env.example`, `README.md`, `Makefile`, `pyproject.toml`, lint real no CI, elevacao de cobertura, testes faltantes e `LICENSE`.
+1. `05-mkdocs-documentation.md` - Documentacao completa do `daily_task` com MkDocs + Material, integrando guias, arquitetura e os planos de `docs/plans/`, com validacao no CI e deploy no GitHub Pages.
 
 ### Concluidos (`completed`)
 
@@ -39,3 +38,4 @@ Ao iniciar um plano, mova o arquivo correspondente de `backlog/` para `in_progre
 - `02-security-hardening-and-input-validation.md` - Hardening de producao, configuracoes HTTP/cookies, Docker/Compose, rate limit atomico, remocao de vazamento de erros e validacao de entradas.
 - `03-reliability-celery-and-ai-resilience.md` - Observabilidade e resiliencia na integracao com IA, idempotencia e fan-out no Celery/Beat, controle de concorrencia em sessoes e consistencia de timezone.
 - `04-task-app-modularization-and-solid.md` - Modularizacao interna do app `task` (Passo 1), desacoplamento de `HttpRequest` na camada de servicos, aplicacao de SOLID e eliminacao de codigo duplicado/morto.
+- `05-open-source-standards-ci-and-tests.md` - Alinhamento de `.env.example`, `README.md`, `Makefile`, `pyproject.toml`, lint real no CI, elevacao de cobertura, testes faltantes e `LICENSE`.
