@@ -17,11 +17,11 @@ Reorganizar a grade principal do dashboard para eliminar o espaco vazio abaixo d
 ## Roteiro de PR e Checklist de Execucao
 
 ### PR 1: Reorganizacao da Grade do Dashboard
-- [ ] Mover os blocos `Tópicos para revisar` e `Calendário` de `<aside class="tw-space-y-6 xl:tw-col-span-5">` para dentro de `<div class="tw-space-y-6 xl:tw-col-span-7">`, logo abaixo do card `Tendência mensal`.
-- [ ] Envolver `Tópicos para revisar` e `Calendário` em um container `tw-grid tw-grid-cols-1 tw-gap-6 lg:tw-grid-cols-2` para ficarem **lado a lado** em telas medias/grandes e empilhados no mobile.
-- [ ] Manter `<aside class="tw-space-y-6 xl:tw-col-span-5">` dedicado exclusivamente ao card `Meus Estudos`.
-- [ ] Garantir que filtros de mes/ano do `Calendário` e start/end year de `Tendência mensal` continuem preservando os parametros na URL e funcionando normalmente.
-- [ ] Validar/atualizar testes em `task/test/test_dashboard_integration.py` confirmando renderizacao dos cards e ausencia de regressao no dashboard.
+- [x] Mover os blocos `Tópicos para revisar` e `Calendário` de `<aside class="tw-space-y-6 xl:tw-col-span-5">` para dentro de `<div class="tw-space-y-6 xl:tw-col-span-7">`, logo abaixo do card `Tendência mensal`.
+- [x] Envolver `Tópicos para revisar` e `Calendário` em um container `tw-grid tw-grid-cols-1 tw-gap-6 lg:tw-grid-cols-2` para ficarem **lado a lado** em telas medias/grandes e empilhados no mobile.
+- [x] Manter `<aside class="tw-space-y-6 xl:tw-col-span-5">` dedicado exclusivamente ao card `Meus Estudos`.
+- [x] Garantir que filtros de mes/ano do `Calendário` e start/end year de `Tendência mensal` continuem preservando os parametros na URL e funcionando normalmente.
+- [x] Validar/atualizar testes em `task/test/test_dashboard_integration.py` confirmando renderizacao dos cards e ausencia de regressao no dashboard.
 - Commits sugeridos:
   - `style(ui): move review topics and calendar side by side under monthly trend`
   - `test(ui): verify dashboard layout cards render after grid reorganization`

@@ -54,8 +54,6 @@ nav:
       - Contribuição: guides/contributing.md
   - Planos:
       - Índice de Planos: plans/README.md
-      - Backlog:
-          - Plano 07 - Refinamento de Layout do Dashboard: plans/backlog/07-dashboard-layout-refinement.md
       - Concluídos:
           - Plano 01 - Planejador Semanal (Weekly Notes): plans/completed/01-weekly-planner.md
           - Plano 02 - Hardening de Segurança e Validação: plans/completed/02-security-hardening-and-input-validation.md
@@ -64,3 +62,4 @@ nav:
           - Plano 05 (Histórico) - Padrões Open Source, CI e Testes: plans/completed/05-open-source-standards-ci-and-tests.md
           - Plano 05 - Documentação com MkDocs: plans/completed/05-mkdocs-documentation.md
           - Plano 06 - Resumo Semanal Cumulativo e PDF: plans/completed/06-weekly-study-review-page.md
+          - Plano 07 - Refinamento de Layout do Dashboard: plans/completed/07-dashboard-layout-refinement.md
