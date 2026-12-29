@@ -57,6 +57,14 @@ from .weekly_planner import (
     try_generate_with_ai,
     try_reuse_previous_plan,
 )
+from .weekly_review import (
+    build_weekly_review_markdown,
+    get_available_review_weeks,
+    get_default_review_week_start,
+    get_weekly_review_context,
+    normalize_week_start,
+    parse_review_week_param,
+)
 
 __all__ = [
     "ACTIVE_SESSION_STATUSES",
@@ -64,6 +72,7 @@ __all__ = [
     "build_deterministic_weekly_plan",
     "build_insight_prompt",
     "build_planner_context",
+    "build_weekly_review_markdown",
     "build_weekly_study_payload",
     "can_reuse_previous_plan",
     "complete_subject",
@@ -81,9 +90,11 @@ __all__ = [
     "generate_weekly_plan_with_status",
     "get_active_study_session",
     "get_active_subjects_with_topics",
+    "get_available_review_weeks",
     "get_calendar_data",
     "get_completed_studies_context",
     "get_current_week_plan",
+    "get_default_review_week_start",
     "get_delayed_topics",
     "get_latest_insight",
     "get_monthly_chart_data",
@@ -95,6 +106,9 @@ __all__ = [
     "get_weekly_goal_data",
     "get_weekly_net_time",
     "get_weekly_plan_context",
+    "get_weekly_review_context",
+    "normalize_week_start",
+    "parse_review_week_param",
     "pause_session",
     "persist_weekly_plan",
     "replicate_weekly_plan",
