@@ -311,13 +311,27 @@
       gap: 14px;
     }
 
-    .bars-wrap {
+    .chart-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bars-plot {
+      flex: 1;
+      min-height: 175px;
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 10px;
       align-items: end;
-      height: 140px;
-      padding-top: 16px;
+      padding: 18px 4px 0;
+      border-bottom: 1px solid var(--border-strong);
+      background-image: repeating-linear-gradient(
+        to top,
+        transparent,
+        transparent 43px,
+        rgba(51, 65, 85, 0.35) 43px,
+        rgba(51, 65, 85, 0.35) 44px
+      );
     }
 
     .bar-col {
@@ -331,19 +345,27 @@
 
     .bar-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       color: var(--muted);
     }
 
     .bar-pill {
       width: 100%;
-      max-width: 34px;
-      border-radius: 6px 6px 3px 3px;
+      max-width: 36px;
+      border-radius: 6px 6px 0 0;
       background: var(--accent);
     }
 
+    .bars-labels {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      padding: 8px 4px 0;
+      text-align: center;
+    }
+
     .bar-day {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
@@ -869,18 +891,22 @@
             </div>
 
             <div class="showcase-split">
-              <div class="mini-card">
+              <div class="mini-card chart-card">
                 <div class="kpi-head">
                   <strong style="color: var(--text);">Progresso semanal</strong>
                   <span>7 dias</span>
                 </div>
-                <div class="bars-wrap">
+                <div class="bars-plot">
                   <template x-for="bar in weeklyBars" :key="bar.day">
                     <div class="bar-col">
                       <span class="bar-val" x-text="bar.label"></span>
                       <div class="bar-pill" :style="'height: ' + bar.height + 'px'"></div>
-                      <span class="bar-day" x-text="bar.day"></span>
                     </div>
+                  </template>
+                </div>
+                <div class="bars-labels">
+                  <template x-for="bar in weeklyBars" :key="bar.day">
+                    <span class="bar-day" x-text="bar.day"></span>
                   </template>
                 </div>
               </div>
@@ -1164,13 +1190,13 @@
           this.lastScrollY = currentY;
         },
         weeklyBars: [
-          { day: 'Seg', label: '2.4h', height: 76 },
-          { day: 'Ter', label: '1.5h', height: 48 },
-          { day: 'Qua', label: '0.6h', height: 22 },
-          { day: 'Qui', label: '1.5h', height: 48 },
-          { day: 'Sex', label: '2.9h', height: 92 },
-          { day: 'Sáb', label: '2.7h', height: 86 },
-          { day: 'Dom', label: '1.8h', height: 58 },
+          { day: 'Seg', label: '2.4h', height: 112 },
+          { day: 'Ter', label: '1.5h', height: 70 },
+          { day: 'Qua', label: '0.6h', height: 30 },
+          { day: 'Qui', label: '1.5h', height: 70 },
+          { day: 'Sex', label: '2.9h', height: 136 },
+          { day: 'Sáb', label: '2.7h', height: 126 },
+          { day: 'Dom', label: '1.8h', height: 84 },
         ],
         tasksByDay: {
           Seg: [
