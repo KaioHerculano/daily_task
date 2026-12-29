@@ -72,6 +72,11 @@
       background: rgba(11, 17, 32, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      transition: transform 0.25s ease;
+    }
+
+    .nav.nav-hidden {
+      transform: translateY(-100%);
     }
 
     .nav-inner {
@@ -623,8 +628,8 @@
     }
   </style>
 </head>
-<body x-data="landingShowcase()">
-  <header class="nav">
+<body x-data="landingShowcase()" @scroll.window="handleScroll()">
+  <header class="nav" :class="{ 'nav-hidden': navHidden }">
     <div class="container nav-inner">
       <a href="{% url 'landing' %}" class="brand">
         <span class="brand-icon"><i class="bi bi-graph-up-arrow"></i></span>
@@ -959,8 +964,21 @@
   <script>
     function landingShowcase() {
       return {
+        navHidden: false,
+        lastScrollY: 0,
         activeDay: 'Seg',
         expandSummary: false,
+        handleScroll() {
+          const currentY = window.scrollY;
+          if (currentY <= 80) {
+            this.navHidden = false;
+          } else if (currentY > this.lastScrollY) {
+            this.navHidden = true;
+          } else {
+            this.navHidden = false;
+          }
+          this.lastScrollY = currentY;
+        },
         weeklyBars: [
           { day: 'Seg', label: '2.4h', height: 76 },
           { day: 'Ter', label: '1.5h', height: 48 },
