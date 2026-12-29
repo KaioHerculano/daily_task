@@ -39,13 +39,13 @@ docs/
 ## Roteiro de PRs e Checklist de Execucao
 
 ### PR 1: Configuracao Base do MkDocs Material e Integracao com `docs/plans/`
-- [ ] Adicionar `mkdocs` e `mkdocs-material` (e `pymdown-extensions`, se necessario para blocos Mermaid) ao grupo `dev` (ou grupo `docs`) no `pyproject.toml`.
-- [ ] Criar `mkdocs.yml` na raiz do projeto com:
+- [x] Adicionar `mkdocs` e `mkdocs-material` (e `pymdown-extensions`, se necessario para blocos Mermaid) ao grupo `dev` (ou grupo `docs`) no `pyproject.toml`.
+- [x] Criar `mkdocs.yml` na raiz do projeto com:
   - `site_name: Daily Task`
   - `theme: material` (paleta claro/escuro e recursos de navegacao)
   - Extensoes Markdown (`admonition`, `pymdownx.superfences` com suporte a `mermaid`, `pymdownx.tabbed`)
   - Arvore `nav:` cobrindo `Inicio`, `Primeiros Passos`, `Arquitetura`, `Guias` e `Planos` (referenciando `docs/plans/README.md`, `in_progress`, `backlog` e `completed`).
-- [ ] Adicionar targets `docs-serve` (`poetry run mkdocs serve`) e `docs-build` (`poetry run mkdocs build --strict`) no `Makefile` e adicionar `site/` ao `.gitignore`.
+- [x] Adicionar targets `docs-serve` (`poetry run mkdocs serve`) e `docs-build` (`poetry run mkdocs build --strict`) no `Makefile` e adicionar `site/` ao `.gitignore`.
 - Commits sugeridos:
   - `chore(docs): add mkdocs and mkdocs-material dependencies`
   - `docs(mkdocs): configure mkdocs.yml and Makefile docs targets`
