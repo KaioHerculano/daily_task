@@ -41,3 +41,4 @@ Nenhum plano em andamento no momento.
 - `05-mkdocs-documentation.md` - Documentacao completa do `daily_task` com MkDocs + Material, integrando guias, arquitetura e os planos de `docs/plans/`, com validacao no CI e deploy no GitHub Pages.
 - `06-weekly-study-review-page.md` - Tela de resumo semanal em texto corrido impessoal (`WeeklyStudyReview`), historico cumulativo, geracao assincrona via Celery e exportacao em PDF via `WeasyPrint`.
 - `07-dashboard-layout-refinement.md` - Reorganizacao do layout do dashboard movendo `Tópicos para revisar` e `Calendário` lado a lado abaixo de `Tendência mensal`.
+- `08-portfolio-landing-page.md` - Landing page interativa na rota `/` para visitantes deslogados com redirecionamento autenticado para `/dashboard/`.

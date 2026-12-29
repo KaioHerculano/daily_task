@@ -8,6 +8,7 @@ from .catalog import (
     TopicUpdateView,
 )
 from .dashboard import CompletedStudiesView, DashboardView
+from .landing import LandingView
 from .sessions import (
     CancelSessionView,
     PauseSessionView,
@@ -27,6 +28,7 @@ __all__ = [
     "CancelSessionView",
     "CompletedStudiesView",
     "DashboardView",
+    "LandingView",
     "PauseSessionView",
     "ResumeSessionView",
     "StartSessionView",

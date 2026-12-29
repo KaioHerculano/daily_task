@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Task - Transforme horas de estudo em progresso mensurável</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(100%, 1160px);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.25s ease;
+    }
+
+    .nav.nav-hidden {
+      transform: translateY(-100%);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text-soft);
+    }
+
+    .btn-outline:hover {
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    .btn-lg {
+      padding: 12px 22px;
+      font-size: 0.95rem;
+    }
+
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      margin: 22px auto 0;
+      max-width: 780px;
+      font-size: clamp(2.15rem, 5vw, 3.6rem);
+      line-height: 1.08;
+    }
+
+    .hero-sub {
+      margin: 18px auto 0;
+      max-width: 660px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .hero-cta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .showcase-window {
+      margin: 48px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      text-align: left;
+      overflow: hidden;
+      box-shadow: 0 28px 60px -36px rgba(0, 0, 0, 0.9);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+
+    .window-body {
+      padding: 20px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .mini-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-foot {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      margin-top: 8px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .showcase-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 14px;
+    }
+
+    .chart-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bars-plot {
+      flex: 1;
+      min-height: 175px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      padding: 18px 4px 0;
+      border-bottom: 1px solid var(--border-strong);
+      background-image: repeating-linear-gradient(
+        to top,
+        transparent,
+        transparent 43px,
+        rgba(51, 65, 85, 0.35) 43px,
+        rgba(51, 65, 85, 0.35) 44px
+      );
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .bar-pill {
+      width: 100%;
+      max-width: 36px;
+      border-radius: 6px 6px 0 0;
+      background: var(--accent);
+    }
+
+    .bars-labels {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      padding: 8px 4px 0;
+      text-align: center;
+    }
+
+    .bar-day {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .day-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .day-tab {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .day-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .task-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .task-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.72rem;
+    }
+
+    .task-check.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .task-title {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .task-title.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .tag-high {
+      background: var(--danger-soft);
+      color: #fca5a5;
+    }
+
+    .tag-medium {
+      background: var(--amber-soft);
+      color: #fcd34d;
+    }
+
+    .tag-blue {
+      background: var(--accent-soft);
+      color: #93c5fd;
+    }
+
+    .section {
+      padding: 64px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .section-head h2 {
+      margin: 8px 0 0;
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+    }
+
+    .section-head p {
+      margin: 10px auto 0;
+      max-width: 580px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bento-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .bento-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cal-head {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-cell {
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .cal-cell.studied {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .amber-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-strip {
+      border-top: 1px solid var(--border);
+      padding: 48px 0 28px;
+      background: var(--surface-soft);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 32px;
+    }
+
+    .footer-desc {
+      margin: 12px 0 16px;
+      max-width: 360px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stack-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    .footer-col-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      margin: 0 0 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-bottom a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .footer-bottom a:hover {
+      text-decoration: underline;
+    }
+
+    .mobile-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu {
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      padding: 14px 20px 18px;
+    }
+
+    .mobile-menu-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mobile-menu-links a {
+      font-size: 0.92rem;
+      color: var(--text-soft);
+      padding: 4px 0;
+    }
+
+    .mobile-menu-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      .kpi-grid,
+      .showcase-split,
+      .bento-grid,
+      .steps-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-inner {
+        height: 60px;
+        gap: 10px;
+      }
+
+      .brand {
+        font-size: 0.98rem;
+        gap: 8px;
+      }
+
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      .nav-login {
+        display: none;
+      }
+
+      .nav-actions .btn {
+        padding: 7px 11px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body x-data="landingShowcase()" @scroll.window="handleScroll()">
+  <header class="nav" :class="{ 'nav-hidden': navHidden }">
+    <div class="container nav-inner">
+      <a href="{% url 'landing' %}" class="brand">
+        <span class="brand-icon"><i class="bi bi-graph-up-arrow"></i></span>
+        <span>Daily Task</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#recursos">Recursos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#arquitetura">Arquitetura</a>
+        <a href="https://kaioherculano.github.io/daily_task/" target="_blank" rel="noopener">Docs</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{% url 'login' %}" class="btn btn-outline nav-login">Entrar</a>
+        <a href="{% url 'register' %}" class="btn btn-primary">Começar agora</a>
+        <button
+          type="button"
+          class="mobile-toggle"
+          aria-label="Abrir menu"
+          @click="mobileMenuOpen = !mobileMenuOpen">
+          <i class="bi" :class="mobileMenuOpen ? 'bi-x-lg' : 'bi-list'"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" x-show="mobileMenuOpen" x-transition>
+      <div class="mobile-menu-links">
+        <a href="#recursos" @click="mobileMenuOpen = false">Recursos</a>
+        <a href="#como-funciona" @click="mobileMenuOpen = false">Como funciona</a>
+        <a href="#arquitetura" @click="mobileMenuOpen = false">Arquitetura</a>
+        <a href="https://kaioherculano.github.io/daily_task/" target="_blank" rel="noopener" @click="mobileMenuOpen = false">Docs</a>
+      </div>
+      <div class="mobile-menu-actions">
+        <a href="{% url 'login' %}" class="btn btn-outline">Entrar</a>
+        <a href="{% url 'register' %}" class="btn btn-primary">Começar agora</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="pill">
+          <span class="pill-dot"></span>
+          <span>Open Source · Django + IA</span>
+        </span>
+
+        <h1>Transforme horas de estudo em progresso mensurável.</h1>
+        <p class="hero-sub">
+          Cronômetro líquido com pausas, cronograma semanal estratégico com IA,
+          calendário de constância e relatórios semanais em PDF em um só lugar.
+        </p>
+
+        <div class="hero-cta">
+          <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+            <span>Acessar aplicação</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="https://github.com/KaioHerculano/daily_task" target="_blank" rel="noopener" class="btn btn-outline btn-lg">
+            <i class="bi bi-github"></i>
+            <span>Ver no GitHub</span>
+          </a>
+        </div>
+
+        <div class="showcase-window">
+          <div class="window-bar">
+            <div class="window-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="font-mono">daily_task / dashboard</span>
+            <span class="tag tag-blue">Preview interativo</span>
+          </div>
+
+          <div class="window-body">
+            <div class="kpi-grid">
+              <div class="mini-card">
+                <div class="kpi-head">
+                  <span>Horas da semana</span>
+                  <span class="tag tag-blue">líquidas</span>
+                </div>
+                <div class="kpi-val">11h35min</div>
+                <div class="kpi-foot">Total descontando pausas</div>
+              </div>
+
+              <div class="mini-card">
+                <div class="kpi-head">
+                  <span>Streak atual</span>
+                  <i class="bi bi-fire" style="color: var(--accent);"></i>
+                </div>
+                <div class="kpi-val">9 dias</div>
+                <div class="kpi-foot">Melhor sequência: 57 dias</div>
+              </div>
+
+              <div class="mini-card">
+                <div class="kpi-head">
+                  <span>Meta semanal</span>
+                  <span class="font-mono" style="color: var(--accent);" x-text="completionPercent + '%'"></span>
+                </div>
+                <div class="kpi-val" x-text="completedCount + '/' + allTasksCount"></div>
+                <div class="progress-track">
+                  <div class="progress-fill" :style="'width: ' + completionPercent + '%'"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase-split">
+              <div class="mini-card chart-card">
+                <div class="kpi-head">
+                  <strong style="color: var(--text);">Progresso semanal</strong>
+                  <span>7 dias</span>
+                </div>
+                <div class="bars-plot">
+                  <template x-for="bar in weeklyBars" :key="bar.day">
+                    <div class="bar-col">
+                      <span class="bar-val" x-text="bar.label"></span>
+                      <div class="bar-pill" :style="'height: ' + bar.height + 'px'"></div>
+                    </div>
+                  </template>
+                </div>
+                <div class="bars-labels">
+                  <template x-for="bar in weeklyBars" :key="bar.day">
+                    <span class="bar-day" x-text="bar.day"></span>
+                  </template>
+                </div>
+              </div>
+
+              <div class="mini-card">
+                <div class="kpi-head">
+                  <strong style="color: var(--text);">Cronograma Estratégico</strong>
+                  <span>Clique para testar</span>
+                </div>
+
+                <div class="day-tabs">
+                  <template x-for="day in ['Seg', 'Ter', 'Qua']" :key="day">
+                    <button
+                      type="button"
+                      class="day-tab"
+                      :class="{ active: activeDay === day }"
+                      @click="activeDay = day"
+                      x-text="day">
+                    </button>
+                  </template>
+                </div>
+
+                <template x-for="task in tasksByDay[activeDay]" :key="task.id">
+                  <div class="task-row" @click="task.done = !task.done">
+                    <div class="task-left">
+                      <span class="task-check" :class="{ done: task.done }">
+                        <i class="bi bi-check" x-show="task.done"></i>
+                      </span>
+                      <div>
+                        <div class="task-title" :class="{ done: task.done }" x-text="task.title"></div>
+                        <div class="task-meta" x-text="task.subject + ' · ' + task.minutes + ' min'"></div>
+                      </div>
+                    </div>
+                    <span class="tag" :class="task.priority === 'Alta' ? 'tag-high' : 'tag-medium'" x-text="task.priority"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recursos" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Recursos</div>
+          <h2>Tudo o que você precisa para manter constância</h2>
+          <p>Cada módulo foi desenhado para transformar sessões isoladas em histórico claro de evolução técnica.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div>
+              <h3 class="bento-title">Cronograma Estratégico (Weekly Notes)</h3>
+              <p class="bento-desc">Distribuição semanal automática priorizando tópicos de alta importância com fallback determinístico.</p>
+            </div>
+            <div>
+              <div class="task-row">
+                <div class="task-left">
+                  <span class="task-check done"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="task-title done">Simulados de Certificação AWS</div>
+                    <div class="task-meta">Certificação AWS · 60 min</div>
+                  </div>
+                </div>
+                <span class="tag tag-high">Alta</span>
+              </div>
+              <div class="task-row">
+                <div class="task-left">
+                  <span class="task-check"></span>
+                  <div>
+                    <div class="task-title">Armazenamento S3 e ElastiCache</div>
+                    <div class="task-meta">AWS Developer · 60 min</div>
+                  </div>
+                </div>
+                <span class="tag tag-high">Alta</span>
+              </div>
+              <div class="task-row">
+                <div class="task-left">
+                  <span class="task-check"></span>
+                  <div>
+                    <div class="task-title">Consultas otimizadas no Django ORM</div>
+                    <div class="task-meta">Python &amp; Django · 45 min</div>
+                  </div>
+                </div>
+                <span class="tag tag-medium">Média</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div style="display: flex; justify-content: space-between; align-items: start; gap: 12px;">
+              <div>
+                <h3 class="bento-title">Calendário de Constância</h3>
+                <p class="bento-desc">Acompanhamento diário automático ao finalizar sessões de estudo.</p>
+              </div>
+              <span class="font-mono tag tag-blue">24 de 31 dias</span>
+            </div>
+
+            <div class="cal-grid">
+              <div class="cal-head">Dom</div>
+              <div class="cal-head">Seg</div>
+              <div class="cal-head">Ter</div>
+              <div class="cal-head">Qua</div>
+              <div class="cal-head">Qui</div>
+              <div class="cal-head">Sex</div>
+              <div class="cal-head">Sáb</div>
+
+              <div class="cal-cell empty"></div>
+              <div class="cal-cell empty"></div>
+              <template x-for="day in calendarDays" :key="day.n">
+                <div class="cal-cell" :class="{ studied: day.studied }" x-text="day.n"></div>
+              </template>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div style="display: flex; justify-content: space-between; align-items: start; gap: 12px;">
+              <div>
+                <h3 class="bento-title">Resumo Semanal com IA e PDF</h3>
+                <p class="bento-desc">Texto corrido impessoal consolidando estudos, entregas e próximos passos toda segunda-feira.</p>
+              </div>
+              <span class="tag tag-blue">Gerado com IA</span>
+            </div>
+
+            <div class="mini-card" style="font-size: 0.85rem; color: var(--text-soft);">
+              <p style="margin: 0;">
+                Na semana analisada, houve dedicação concentrada em Django ORM e filas assíncronas com Celery,
+                totalizando 11h35min líquidos ao longo de 6 dias de estudo.
+              </p>
+              <p x-show="expandSummary" style="margin: 10px 0 0;">
+                As entregas concluídas consolidaram a redução de consultas N+1 com TruncWeek e agregações SQL,
+                mantendo o próximo passo focado em testes de resiliência e exportação executiva em PDF via WeasyPrint.
+              </p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-outline" @click="expandSummary = !expandSummary">
+                <i class="bi" :class="expandSummary ? 'bi-arrows-collapse' : 'bi-arrows-expand'"></i>
+                <span x-text="expandSummary ? 'Recolher' : 'Ler resumo completo'"></span>
+              </button>
+              <a href="{% url 'register' %}" class="btn btn-primary">
+                <i class="bi bi-file-earmark-pdf"></i>
+                <span>Exportar PDF</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div>
+              <h3 class="bento-title">Tópicos para Revisar &amp; Tendência</h3>
+              <p class="bento-desc">Alerta automático para assuntos sem prática há mais de 7 dias e evolução anual.</p>
+            </div>
+
+            <div class="chip-wrap">
+              <span class="amber-chip">Estruturas de Dados · LeetCode</span>
+              <span class="amber-chip">FastAPI · API de Academia</span>
+              <span class="amber-chip">Python Internals</span>
+              <span class="amber-chip">Celery · Backoff Exponencial</span>
+            </div>
+
+            <div class="mini-card">
+              <div class="kpi-head">
+                <span>Tendência anual de dias estudados</span>
+                <span class="font-mono" style="color: var(--accent);">+24 dias/mês</span>
+              </div>
+              <svg viewBox="0 0 320 68" style="width: 100%; height: 68px; display: block;">
+                <polyline
+                  fill="none"
+                  stroke="#3b82f6"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  points="6,58 40,56 75,50 110,54 145,42 180,22 215,10 250,24 285,18 314,12" />
+              </svg>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Fluxo contínuo</div>
+          <h2>Do planejamento diário ao relatório semanal</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01 / ORGANIZAR</div>
+            <h3>Cadastre matérias e prioridades</h3>
+            <p>Estruture seus tópicos por prioridade e defina sua disponibilidade para dias úteis e fins de semana.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">02 / EXECUTAR</div>
+            <h3>Cronômetro líquido e diário</h3>
+            <p>Inicie, pause e finalize sessões registrando resultado, aprendizado e próximo passo diretamente no banco.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">03 / CONSOLIDAR</div>
+            <h3>Plano, lembretes e resumo em PDF</h3>
+            <p>O Celery Beat gera seu cronograma, envia lembretes e prepara o resumo narrativo semanal pronto para exportar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="arquitetura" class="footer-strip">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="{% url 'landing' %}" class="brand">
+            <span class="brand-icon"><i class="bi bi-graph-up-arrow"></i></span>
+            <span>Daily Task</span>
+          </a>
+          <p class="footer-desc">
+            Plataforma open source para organização de estudos, controle de tempo líquido e geração de relatórios semanais.
+          </p>
+          <div class="footer-stack">
+            <span class="stack-badge">Django</span>
+            <span class="stack-badge">PostgreSQL</span>
+            <span class="stack-badge">Redis</span>
+            <span class="stack-badge">Celery</span>
+            <span class="stack-badge">OpenRouter</span>
+            <span class="stack-badge">WeasyPrint</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Produto</h3>
+          <div class="footer-links">
+            <a href="#recursos">Recursos</a>
+            <a href="#como-funciona">Como funciona</a>
+            <a href="{% url 'login' %}">Entrar</a>
+            <a href="{% url 'register' %}">Criar conta</a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Projeto</h3>
+          <div class="footer-links">
+            <a href="https://github.com/KaioHerculano/daily_task" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://kaioherculano.github.io/daily_task/" target="_blank" rel="noopener">Documentação</a>
+            <a href="https://kaioherculano.github.io/" target="_blank" rel="noopener">Portfólio</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} Daily Task · Open Source</span>
+        <span>
+          Desenvolvido por
+          <a href="https://kaioherculano.github.io/" target="_blank" rel="noopener">Kaio Herculano</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function landingShowcase() {
+      return {
+        navHidden: false,
+        mobileMenuOpen: false,
+        lastScrollY: 0,
+        activeDay: 'Seg',
+        expandSummary: false,
+        handleScroll() {
+          const currentY = window.scrollY;
+          if (currentY <= 80) {
+            this.navHidden = false;
+          } else if (currentY > this.lastScrollY) {
+            this.navHidden = true;
+          } else {
+            this.navHidden = false;
+          }
+          this.lastScrollY = currentY;
+        },
+        weeklyBars: [
+          { day: 'Seg', label: '2.4h', height: 112 },
+          { day: 'Ter', label: '1.5h', height: 70 },
+          { day: 'Qua', label: '0.6h', height: 30 },
+          { day: 'Qui', label: '1.5h', height: 70 },
+          { day: 'Sex', label: '2.9h', height: 136 },
+          { day: 'Sáb', label: '2.7h', height: 126 },
+          { day: 'Dom', label: '1.8h', height: 84 },
+        ],
+        tasksByDay: {
+          Seg: [
+            { id: 1, title: 'Revisar Arquitetura Django', subject: 'Python & Django', minutes: 60, priority: 'Alta', done: true },
+            { id: 2, title: 'Praticar consultas SQL', subject: 'PostgreSQL', minutes: 45, priority: 'Média', done: false },
+            { id: 3, title: 'Leitura de documentação', subject: 'Celery & Redis', minutes: 30, priority: 'Média', done: false },
+          ],
+          Ter: [
+            { id: 4, title: 'Simulados Certificação AWS', subject: 'Cloud AWS', minutes: 60, priority: 'Alta', done: true },
+            { id: 5, title: 'S3 e ElastiCache na prática', subject: 'Cloud AWS', minutes: 60, priority: 'Alta', done: false },
+          ],
+          Qua: [
+            { id: 6, title: 'Testes de integração e coverage', subject: 'Qualidade', minutes: 50, priority: 'Alta', done: false },
+            { id: 7, title: 'Refinar templates HTML/CSS', subject: 'Frontend', minutes: 40, priority: 'Média', done: true },
+          ],
+        },
+        calendarDays: Array.from({ length: 31 }, (_, idx) => {
+          const day = idx + 1;
+          const offDays = new Set([12, 13, 14, 19, 29, 30, 31]);
+          return { n: day, studied: !offDays.has(day) };
+        }),
+        get allTasksCount() {
+          return Object.values(this.tasksByDay).flat().length;
+        },
+        get completedCount() {
+          return Object.values(this.tasksByDay).flat().filter(t => t.done).length;
+        },
+        get completionPercent() {
+          return Math.round((this.completedCount / this.allTasksCount) * 100);
+        },
+      };
+    }
+  </script>
+</body>
+</html>
