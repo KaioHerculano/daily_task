@@ -36,3 +36,9 @@ class LandingPageTest(TestCase):
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "home.html")
+
+    def test_login_page_hides_authenticated_navbar_links(self):
+        response = self.client.get(reverse("login"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Concluídos")
+        self.assertNotContains(response, "Resumo Semanal")
