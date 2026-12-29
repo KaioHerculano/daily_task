@@ -304,3 +304,31 @@ class DashboardIntegrationTest(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(StudySession.objects.count(), 0)
+
+    def test_dashboard_renders_review_topics_and_calendar_under_monthly_trend(self):
+        response = self.client.get(
+            reverse("dashboard"),
+            {
+                "month": 5,
+                "year": 2026,
+                "start_year": 2025,
+                "end_year": 2026,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode("utf-8")
+
+        self.assertIn("lg:tw-grid-cols-2", html)
+        trend_idx = html.index("Tendência mensal")
+        review_idx = html.index("Tópicos para revisar")
+        calendar_idx = html.index("Calendário")
+        studies_idx = html.index("Meus Estudos")
+
+        self.assertLess(trend_idx, review_idx)
+        self.assertLess(review_idx, calendar_idx)
+        self.assertLess(calendar_idx, studies_idx)
+
+        self.assertContains(response, 'name="month"')
+        self.assertContains(response, 'name="year"')
+        self.assertContains(response, 'name="start_year" value="2025"')
+        self.assertContains(response, 'name="end_year" value="2026"')
