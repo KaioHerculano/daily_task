@@ -3,23 +3,27 @@
 {% block styles %}
 <style>
   .completed-archive {
-    --archive-bg: #0f172a;
-    --archive-surface: #111827;
-    --archive-surface-soft: #1e293b;
-    --archive-border: #334155;
-    --archive-border-soft: rgba(148, 163, 184, 0.22);
-    --archive-text: #f8fafc;
-    --archive-muted: #94a3b8;
-    --archive-soft: #64748b;
-    --archive-blue: #3b82f6;
-    --archive-blue-soft: rgba(59, 130, 246, 0.16);
+    --archive-bg: var(--dt-bg);
+    --archive-surface: var(--dt-surface);
+    --archive-surface-soft: var(--dt-surface-soft);
+    --archive-border: var(--dt-border-strong);
+    --archive-border-soft: var(--dt-border);
+    --archive-text: var(--dt-text);
+    --archive-muted: var(--dt-muted);
+    --archive-soft: var(--dt-muted);
+    --archive-blue: var(--dt-accent);
+    --archive-blue-soft: var(--dt-accent-soft);
     --archive-green-soft: rgba(34, 197, 94, 0.14);
-    --archive-shadow: 0 22px 56px -34px rgba(0, 0, 0, 0.78);
+    --archive-shadow: 0 18px 48px -32px rgba(15, 23, 42, 0.28);
     min-height: 100vh;
     margin: -1.5rem calc(50% - 50vw) -3rem;
     padding: 2rem 1rem 4rem;
     background: var(--archive-bg);
     color: var(--archive-text);
+  }
+
+  [data-bs-theme="dark"] .completed-archive {
+    --archive-shadow: 0 22px 56px -34px rgba(0, 0, 0, 0.78);
   }
 
   .archive-shell {
@@ -244,7 +248,7 @@
 
   .archive-session-objective {
     margin: 0.45rem 0 0;
-    color: #e2e8f0;
+    color: var(--archive-text);
     font-size: 0.875rem;
     font-weight: 600;
   }
@@ -259,7 +263,7 @@
   .archive-note {
     border: 1px solid var(--archive-border-soft);
     border-radius: 8px;
-    background: rgba(30, 41, 59, 0.64);
+    background: var(--archive-surface-soft);
     padding: 0.7rem;
   }
 
@@ -273,7 +277,7 @@
 
   .archive-note p {
     margin: 0.35rem 0 0;
-    color: #cbd5e1;
+    color: var(--dt-text-soft);
     font-size: 0.825rem;
     line-height: 1.5;
   }
@@ -324,15 +328,15 @@
     <section class="archive-stats" aria-label="Resumo dos estudos concluídos">
       <div class="archive-stat">
         <span>Matérias finalizadas</span>
-        <strong>{{ completed_subject_count }}</strong>
+        <strong class="dt-mono">{{ completed_subject_count }}</strong>
       </div>
       <div class="archive-stat">
         <span>Tópicos finalizados</span>
-        <strong>{{ completed_topic_count }}</strong>
+        <strong class="dt-mono">{{ completed_topic_count }}</strong>
       </div>
       <div class="archive-stat">
         <span>Sessões preservadas</span>
-        <strong>{{ completed_session_count }}</strong>
+        <strong class="dt-mono">{{ completed_session_count }}</strong>
       </div>
     </section>
 
