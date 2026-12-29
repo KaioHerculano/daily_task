@@ -8,7 +8,6 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from task.ai.providers import AIProviderError
 from task.models import (
     SessionPause,
     StudyInsight,
@@ -27,6 +26,7 @@ from task.services import (
     get_weekly_review_context,
     parse_review_week_param,
 )
+from task.tasks import generate_weekly_review_for_user_task
 
 
 def _aware_dt(target_date: date, hour: int = 10, minute: int = 0) -> datetime:
@@ -376,6 +376,43 @@ class WeeklyReviewViewAndNarrativeTest(TestCase):
             "TemplateView simplifica o contexto.",
         )
 
+    @patch("task.views.weekly_review.generate_weekly_review_for_user_task.delay")
+    def test_generate_summary_view_enqueues_celery_task_and_enforces_rate_limit(
+        self, mock_delay
+    ):
+        self.client.force_login(self.user)
+        url = reverse("generate_weekly_review_summary")
+
+        first_res = self.client.post(
+            url, {"week": self.week_start.isoformat()}, follow=True
+        )
+        self.assertEqual(first_res.status_code, 200)
+        self.assertContains(first_res, "Resumo semanal em processamento pela IA.")
+        mock_delay.assert_called_once_with(self.user.id, self.week_start.isoformat())
+
+        second_res = self.client.post(
+            url, {"week": self.week_start.isoformat()}, follow=True
+        )
+        self.assertContains(second_res, "Aguarde 60 segundos")
+        self.assertEqual(mock_delay.call_count, 1)
+
+    @patch(
+        "task.views.weekly_review.generate_weekly_review_for_user_task.delay",
+        side_effect=RuntimeError("redis connection password leaked"),
+    )
+    def test_generate_summary_view_hides_internal_broker_error(self, _mock_delay):
+        self.client.force_login(self.user)
+        res = self.client.post(
+            reverse("generate_weekly_review_summary"),
+            {"week": self.week_start.isoformat()},
+            follow=True,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(
+            res, "Não foi possível enfileirar a geração do resumo no momento."
+        )
+        self.assertNotContains(res, "redis connection password leaked")
+
     @override_settings(
         AI_PROVIDER="openrouter",
         AI_MODEL="test-model",
@@ -386,9 +423,7 @@ class WeeklyReviewViewAndNarrativeTest(TestCase):
         OPENROUTER_API_URL="http://provider.test",
     )
     @patch("task.ai.providers.request.urlopen")
-    def test_generate_summary_view_saves_review_separately_and_enforces_rate_limit(
-        self, mock_urlopen
-    ):
+    def test_generate_weekly_review_task_saves_review_separately(self, mock_urlopen):
         response = MagicMock()
         response.read.return_value = json.dumps(
             {
@@ -414,36 +449,10 @@ class WeeklyReviewViewAndNarrativeTest(TestCase):
         ).encode("utf-8")
         mock_urlopen.return_value.__enter__.return_value = response
 
-        self.client.force_login(self.user)
-        url = reverse("generate_weekly_review_summary")
-
-        first_res = self.client.post(
-            url, {"week": self.week_start.isoformat()}, follow=True
+        review_id = generate_weekly_review_for_user_task(
+            self.user.id, self.week_start.isoformat()
         )
-        self.assertEqual(first_res.status_code, 200)
-        self.assertContains(
-            first_res, "houve dedicação ao estudo de Django com foco em"
-        )
-        self.assertEqual(WeeklyStudyReview.objects.filter(user=self.user).count(), 1)
+        self.assertIsNotNone(review_id)
+        review = WeeklyStudyReview.objects.get(id=review_id)
+        self.assertIn("houve dedicação ao estudo de Django", review.narrative_summary)
         self.assertEqual(StudyInsight.objects.filter(user=self.user).count(), 0)
-
-        second_res = self.client.post(
-            url, {"week": self.week_start.isoformat()}, follow=True
-        )
-        self.assertContains(second_res, "Aguarde 60 segundos")
-        self.assertEqual(mock_urlopen.call_count, 1)
-
-    @patch(
-        "task.views.weekly_review.generate_weekly_review_narrative",
-        side_effect=AIProviderError("openrouter 429 rate limit details"),
-    )
-    def test_generate_summary_view_hides_internal_ai_error(self, _mock_generate):
-        self.client.force_login(self.user)
-        res = self.client.post(
-            reverse("generate_weekly_review_summary"),
-            {"week": self.week_start.isoformat()},
-            follow=True,
-        )
-        self.assertEqual(res.status_code, 200)
-        self.assertContains(res, "Não foi possível gerar o resumo com IA no momento.")
-        self.assertNotContains(res, "openrouter 429 rate limit details")

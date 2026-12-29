@@ -16,6 +16,7 @@ from .models import DailyReminderLog, StudySession, TaskDay, WeeklyPlan
 from .services import (
     generate_weekly_insight_for_user,
     generate_weekly_plan_with_status,
+    generate_weekly_review_narrative,
     get_week_bounds,
 )
 
@@ -142,6 +143,43 @@ def generate_weekly_study_insights():
     for user_id in user_ids:
         generate_weekly_insight_for_user_task.delay(user_id, ref_iso)
     logger.info(f"[INSIGHTS] Insights semanais enfileirados: {len(user_ids)}")
+    return len(user_ids)
+
+
+@shared_task(
+    bind=True,
+    autoretry_for=(AIProviderError, OSError),
+    retry_backoff=True,
+    retry_kwargs={"max_retries": 3},
+)
+def generate_weekly_review_for_user_task(self, user_id, week_start_iso=None):
+    try:
+        user = User.objects.get(id=user_id)
+    except User.DoesNotExist:
+        return None
+    parsed_date = _parse_reference_date(week_start_iso)
+    review = generate_weekly_review_narrative(user, week_start=parsed_date)
+    return review.id
+
+
+@shared_task
+def generate_weekly_study_reviews():
+    reference_date = timezone.localdate() - timedelta(days=1)
+    week_start, week_end = get_week_bounds(reference_date)
+    user_ids = list(
+        User.objects.filter(
+            study_sessions__start_time__date__gte=week_start,
+            study_sessions__start_time__date__lte=week_end,
+            study_sessions__status=StudySession.Status.COMPLETED,
+            study_sessions__end_time__isnull=False,
+        )
+        .values_list("id", flat=True)
+        .distinct()
+    )
+    week_iso = week_start.isoformat()
+    for user_id in user_ids:
+        generate_weekly_review_for_user_task.delay(user_id, week_iso)
+    logger.info(f"[WEEKLY_REVIEW] Resumos semanais enfileirados: {len(user_ids)}")
     return len(user_ids)
 
 

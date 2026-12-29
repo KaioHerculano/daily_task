@@ -8,12 +8,8 @@ from django.urls import reverse
 from django.views import View
 from django.views.generic import TemplateView
 
-from task.ai.providers import AIProviderError
-from task.services import (
-    generate_weekly_review_narrative,
-    get_weekly_review_context,
-    parse_review_week_param,
-)
+from task.services import get_weekly_review_context, parse_review_week_param
+from task.tasks import generate_weekly_review_for_user_task
 
 logger = logging.getLogger(__name__)
 
@@ -57,20 +53,20 @@ class WeeklyReviewGenerateSummaryView(LoginRequiredMixin, View):
             return redirect(redirect_url)
 
         try:
-            generate_weekly_review_narrative(request.user, week_start=week_start)
-            messages.success(request, "Resumo semanal gerado com sucesso!")
-        except AIProviderError:
-            logger.exception("AI provider failed while generating weekly review")
-            messages.error(
+            generate_weekly_review_for_user_task.delay(
+                request.user.id, week_start.isoformat()
+            )
+            messages.info(
                 request,
-                "Não foi possível gerar o resumo com IA no momento. "
-                "Tente novamente em instantes.",
+                "Resumo semanal em processamento pela IA. "
+                "Atualize a página em alguns instantes.",
             )
         except Exception:
-            logger.exception("Unexpected error while generating weekly review")
+            logger.exception("Failed to enqueue weekly review generation")
             messages.error(
                 request,
-                "Ocorreu um erro inesperado ao gerar o resumo semanal.",
+                "Não foi possível enfileirar a geração do resumo no momento. "
+                "Tente novamente em instantes.",
             )
 
         return redirect(redirect_url)
