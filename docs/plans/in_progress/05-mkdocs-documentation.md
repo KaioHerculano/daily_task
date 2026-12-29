@@ -51,12 +51,12 @@ docs/
   - `docs(mkdocs): configure mkdocs.yml and Makefile docs targets`
 
 ### PR 2: Conteudo de Primeiros Passos e Arquitetura
-- [ ] Criar `docs/index.md` com visao geral do produto, funcionalidades principais e stack tecnologica.
-- [ ] Criar `docs/getting-started/`:
+- [x] Criar `docs/index.md` com visao geral do produto, funcionalidades principais e stack tecnologica.
+- [x] Criar `docs/getting-started/`:
   - `local-setup.md` (Poetry, PostgreSQL/Redis locais, migrations e execucao)
   - `docker-setup.md` (Docker Compose, servicos `web`, `worker`, `beat`, `daily_task_db`, `redis`, porta `8002`)
   - `environment-variables.md` (tabela completa de todas as variaveis usadas em `app/settings.py`)
-- [ ] Criar `docs/architecture/`:
+- [x] Criar `docs/architecture/`:
   - `overview.md` (estrutura de apps `accounts`, `task`, `app`, `utils` e camadas `views` -> `services` -> `models`)
   - `data-model.md` (diagrama ER em Mermaid cobrindo `User`, `UserProfile`, `Subject`, `Topic`, `StudySession`, `SessionPause`, `TaskDay`, `DailyReminderLog`, `StudyInsight`, `WeeklyPlan`, `WeeklyPlanItem`)
   - `async-jobs.md` (Celery Worker, Celery Beat, agendamento semanal/diario e envio de e-mails)
