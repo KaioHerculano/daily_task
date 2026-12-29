@@ -17,7 +17,11 @@ from .sessions import (
     TimerWidgetView,
 )
 from .weekly_plan import WeeklyPlanGenerateView, WeeklyPlanItemToggleView
-from .weekly_review import WeeklyReviewGenerateSummaryView, WeeklyReviewView
+from .weekly_review import (
+    WeeklyReviewGenerateSummaryView,
+    WeeklyReviewPDFView,
+    WeeklyReviewView,
+)
 
 __all__ = [
     "CancelSessionView",
@@ -38,5 +42,6 @@ __all__ = [
     "WeeklyPlanGenerateView",
     "WeeklyPlanItemToggleView",
     "WeeklyReviewGenerateSummaryView",
+    "WeeklyReviewPDFView",
     "WeeklyReviewView",
 ]
