@@ -1,5 +1,6 @@
 import json
 import re
+from typing import Callable, Protocol
 from urllib import error, request
 
 from django.conf import settings
@@ -12,6 +13,11 @@ MARKDOWN_FENCE_PATTERN = re.compile(
 
 class AIProviderError(RuntimeError):
     pass
+
+
+class AIProvider(Protocol):
+    def generate_json(self, messages: list[dict]) -> dict:
+        ...
 
 
 def _strip_markdown_json_fence(content: str) -> str:
@@ -73,17 +79,27 @@ class OpenRouterProvider:
             raise AIProviderError("AI provider returned invalid JSON.") from exc
 
 
-def get_ai_provider():
+def _build_openrouter_provider() -> OpenRouterProvider:
+    return OpenRouterProvider(
+        api_key=settings.OPENROUTER_API_KEY,
+        model=settings.AI_MODEL,
+        endpoint_url=settings.OPENROUTER_API_URL,
+        site_url=settings.AI_SITE_URL,
+        app_name=settings.AI_APP_NAME,
+        timeout=settings.AI_REQUEST_TIMEOUT,
+    )
+
+
+PROVIDER_REGISTRY: dict[str, Callable[[], AIProvider]] = {
+    "openrouter": _build_openrouter_provider,
+}
+
+
+def get_ai_provider() -> AIProvider:
     if not settings.AI_PROVIDER:
         raise AIProviderError("Missing AI provider settings: AI_PROVIDER")
-    provider = settings.AI_PROVIDER.lower()
-    if provider == "openrouter":
-        return OpenRouterProvider(
-            api_key=settings.OPENROUTER_API_KEY,
-            model=settings.AI_MODEL,
-            endpoint_url=settings.OPENROUTER_API_URL,
-            site_url=settings.AI_SITE_URL,
-            app_name=settings.AI_APP_NAME,
-            timeout=settings.AI_REQUEST_TIMEOUT,
-        )
-    raise AIProviderError(f"Unsupported AI provider: {settings.AI_PROVIDER}")
+    provider_key = settings.AI_PROVIDER.lower()
+    factory = PROVIDER_REGISTRY.get(provider_key)
+    if factory is None:
+        raise AIProviderError(f"Unsupported AI provider: {settings.AI_PROVIDER}")
+    return factory()

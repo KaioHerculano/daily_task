@@ -8,8 +8,8 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from faker import Faker
 
-from task.ai_providers import AIProviderError
-from task.ai_services import (
+from task.ai.providers import AIProviderError
+from task.services import (
     build_weekly_study_payload,
     generate_weekly_insight_for_user,
 )
@@ -48,7 +48,7 @@ class StudyInsightTest(TestCase):
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_API_URL="http://provider.test",
     )
-    @patch("task.ai_providers.request.urlopen")
+    @patch("task.ai.providers.request.urlopen")
     def test_generate_weekly_insight_calls_openrouter_and_saves_result(
         self, mock_urlopen
     ):
@@ -137,7 +137,7 @@ class StudyInsightTest(TestCase):
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_API_URL="http://provider.test",
     )
-    @patch("task.ai_providers.request.urlopen")
+    @patch("task.ai.providers.request.urlopen")
     def test_openrouter_strips_markdown_json_fence(self, mock_urlopen):
         response = MagicMock()
         response.read.return_value = json.dumps(
@@ -160,7 +160,7 @@ class StudyInsightTest(TestCase):
         self.assertEqual(insight.risks, "")
         self.assertEqual(insight.next_actions, "Review")
 
-    @patch("task.ai_services.generate_insight_json")
+    @patch("task.services.insights.generate_insight_json")
     def test_generate_weekly_insight_rejects_non_dict_or_empty_summary(
         self, mock_insight_json
     ):

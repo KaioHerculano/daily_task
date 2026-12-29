@@ -9,7 +9,7 @@ from django.utils import timezone
 from faker import Faker
 
 from task.models import StudySession, Subject, Topic, WeeklyPlan, WeeklyPlanItem
-from task.study_services import start_session
+from task.services import start_session
 
 fake = Faker()
 
@@ -45,7 +45,7 @@ class SessionViewsTest(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.json())
 
-    @patch("task.views.start_session")
+    @patch("task.views.sessions.start_session")
     def test_start_session_unexpected_error_does_not_leak_details(self, mock_start):
         mock_start.side_effect = RuntimeError("secret-db-connection-string")
         response = self.client.post(
@@ -113,7 +113,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/login/", response.url)
 
-    @patch("task.views.generate_weekly_plan_with_ai")
+    @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
     def test_generate_weekly_plan_success_ajax(self, mock_generate):
         mock_plan = MagicMock(id=42)
         mock_generate.return_value = mock_plan
@@ -128,7 +128,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
         )
         mock_generate.assert_called_once_with(self.user, force_refresh=True)
 
-    @patch("task.views.generate_weekly_plan_with_ai")
+    @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
     def test_generate_weekly_plan_success_standard_redirect(self, mock_generate):
         mock_plan = MagicMock(id=42)
         mock_generate.return_value = mock_plan
@@ -137,7 +137,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("dashboard"))
 
-    @patch("task.views.generate_weekly_plan_with_ai")
+    @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
     def test_generate_weekly_plan_no_topics_ajax(self, mock_generate):
         mock_generate.return_value = None
 
@@ -147,7 +147,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["status"], "error")
 
-    @patch("task.views.generate_weekly_plan_with_ai")
+    @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
     def test_generate_weekly_plan_no_topics_standard_redirect(self, mock_generate):
         mock_generate.return_value = None
 
@@ -155,7 +155,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("dashboard"))
 
-    @patch("task.views.generate_weekly_plan_with_ai")
+    @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
     def test_generate_weekly_plan_rate_limit_ajax(self, mock_generate):
         mock_plan = MagicMock(id=42)
         mock_generate.return_value = mock_plan
@@ -171,7 +171,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response2.status_code, 429)
         self.assertEqual(response2.json()["status"], "error")
 
-    @patch("task.views.generate_weekly_plan_with_ai")
+    @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
     def test_generate_weekly_plan_rate_limit_standard_redirect(self, mock_generate):
         mock_plan = MagicMock(id=42)
         mock_generate.return_value = mock_plan
@@ -181,7 +181,7 @@ class WeeklyPlanGenerateViewTest(TestCase):
         self.assertEqual(response2.status_code, 302)
         self.assertEqual(response2.url, reverse("dashboard"))
 
-    @patch("task.views.generate_weekly_plan_with_ai")
+    @patch("task.views.weekly_plan.generate_weekly_plan_with_ai")
     def test_generate_weekly_plan_acquires_rate_limit_before_ai_call(self, mock_generate):
         cache_key = f"rate_limit_weekly_plan_{self.user.id}"
 
@@ -273,7 +273,7 @@ class WeeklyPlanItemToggleViewTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
 
-    @patch("task.views.services.toggle_plan_item_status")
+    @patch("task.views.weekly_plan.toggle_plan_item_status")
     def test_toggle_item_unexpected_error_does_not_leak_details(self, mock_toggle):
         mock_toggle.side_effect = RuntimeError("internal-sql-details")
         response = self.client.post(self.url)

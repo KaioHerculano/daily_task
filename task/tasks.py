@@ -6,14 +6,13 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from celery import shared_task
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from utils.security import mask_email
+from utils.email import send_email_message
 
-from .ai_providers import AIProviderError
-from .ai_services import (
+from .ai.providers import AIProviderError
+from .services import (
     generate_weekly_insight_for_user,
     generate_weekly_plan_with_status,
     get_week_bounds,
@@ -95,18 +94,17 @@ def process_user_reminder(self, user_id):
     subject = render_to_string("emails/daily_reminder_subject.txt", context).strip()
     body = render_to_string("emails/daily_reminder_body.txt", context)
     html_email = render_to_string("emails/daily_reminder_body.html", context)
-    masked_to_email = mask_email(user.email)
 
     try:
-        email_message = EmailMultiAlternatives(
-            subject, body, settings.DEFAULT_FROM_EMAIL, [user.email]
+        send_email_message(
+            subject=subject,
+            body=body,
+            to_email=user.email,
+            html_email=html_email,
+            log_prefix="[LEMBRETE]",
         )
-        email_message.attach_alternative(html_email, "text/html")
-        email_message.send()
-        logger.info(f"[LEMBRETE] Sucesso ao enviar e logar para {masked_to_email}")
-    except Exception as e:
+    except Exception:
         log.delete()
-        logger.error(f"[LEMBRETE] Erro ao enviar para {masked_to_email}: {str(e)}")
         raise
 
 
@@ -244,21 +242,13 @@ def send_weekly_plan_email(self, user_id, plan_id=None, status="success"):
     subject = render_to_string(subject_template, context).strip()
     body = render_to_string(body_template, context)
     html_email = render_to_string(html_template, context)
-    masked_to_email = mask_email(user.email)
 
-    try:
-        email_message = EmailMultiAlternatives(
-            subject, body, settings.DEFAULT_FROM_EMAIL, [user.email]
-        )
-        email_message.attach_alternative(html_email, "text/html")
-        email_message.send()
-        logger.info(
-            f"[PLANNER_EMAIL] Sucesso ao enviar notificacao ({status}) para {masked_to_email}"
-        )
-    except Exception as e:
-        logger.error(
-            f"[PLANNER_EMAIL] Erro ao enviar notificacao para {masked_to_email}: {str(e)}"
-        )
-        raise
+    send_email_message(
+        subject=subject,
+        body=body,
+        to_email=user.email,
+        html_email=html_email,
+        log_prefix=f"[PLANNER_EMAIL] ({status})",
+    )
 
 
