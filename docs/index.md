@@ -10,7 +10,10 @@ Documentação técnica e de produto do **Daily Task**, aplicação Django para 
 - **Weekly Notes e IA:** geração de cronograma semanal via OpenRouter com reaproveitamento de planos e fallback determinístico, além de insights semanais.
 - **Automações:** lembretes diários e notificações assíncronas via Celery, Celery Beat, Redis e Resend.
 
-## Navegação rápida
+## Por onde começar
 
-- Consulte o ciclo de planos e o roadmap em [Planos de Implementação](plans/README.md).
-- Os guias de instalação, arquitetura e engenharia serão adicionados na próxima etapa deste plano.
+- **Subir com Docker:** [Execução com Docker](getting-started/docker-setup.md)
+- **Rodar localmente:** [Instalação Local (Poetry)](getting-started/local-setup.md)
+- **Configurar ambiente:** [Variáveis de Ambiente](getting-started/environment-variables.md)
+- **Entender a arquitetura:** [Visão Geral da Arquitetura](architecture/overview.md)
+- **Acompanhar o roadmap:** [Planos de Implementação](plans/README.md)
