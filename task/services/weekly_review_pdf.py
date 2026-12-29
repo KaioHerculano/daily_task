@@ -81,7 +81,9 @@ def _build_pdf_styles() -> dict[str, ParagraphStyle]:
     }
 
 
-def _build_metrics_table(review_context: dict, styles: dict[str, ParagraphStyle]) -> Table:
+def _build_metrics_table(
+    review_context: dict, styles: dict[str, ParagraphStyle]
+) -> Table:
     exec_summary = review_context["executive_summary"]
     plan_summary = review_context["weekly_plan_summary"]
     deliveries = review_context["deliveries"]
@@ -126,10 +128,7 @@ def _build_metrics_table(review_context: dict, styles: dict[str, ParagraphStyle]
     ]
 
     formatted_rows = [
-        [
-            Paragraph(_safe_text(col), styles["small"]) if idx > 0 else col
-            for col in row
-        ]
+        [Paragraph(_safe_text(col), styles["small"]) if idx > 0 else col for col in row]
         for idx, row in enumerate(rows)
     ]
 
