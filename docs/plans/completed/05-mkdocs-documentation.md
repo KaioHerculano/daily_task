@@ -66,13 +66,13 @@ docs/
   - `docs(architecture): add system overview, data model diagram, async jobs, and AI docs`
 
 ### PR 3: Guias de Engenharia, Validacao no CI e Deploy
-- [ ] Criar `docs/guides/`:
+- [x] Criar `docs/guides/`:
   - `development.md` (padroes de codigo, zero comentarios, conventional commits, workflow de branches)
   - `testing.md` (como rodar testes, cobertura e mocks de IA/Celery)
   - `security.md` (praticas adotadas: mascaramento de PII, rate limiting, cookies/HTTPS, validacao de inputs)
   - `contributing.md` (ciclo de vida dos planos em `docs/plans/`, checklist de PR)
-- [ ] Adicionar passo `poetry run mkdocs build --strict` ao `.github/workflows/ci.yml` para garantir que nenhum PR quebre links ou build da documentacao.
-- [ ] Criar `.github/workflows/docs.yml` para publicar automaticamente no GitHub Pages em pushes na `master`.
+- [x] Adicionar passo `poetry run mkdocs build --strict` ao `.github/workflows/ci.yml` para garantir que nenhum PR quebre links ou build da documentacao.
+- [x] Criar `.github/workflows/docs.yml` para publicar automaticamente no GitHub Pages em pushes na `master`.
 - Commits sugeridos:
   - `docs(guides): add development, testing, security, and contributing guides`
   - `ci(docs): enforce mkdocs strict build in CI and add GitHub Pages workflow`

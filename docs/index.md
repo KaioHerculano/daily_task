@@ -16,4 +16,5 @@ Documentação técnica e de produto do **Daily Task**, aplicação Django para 
 - **Rodar localmente:** [Instalação Local (Poetry)](getting-started/local-setup.md)
 - **Configurar ambiente:** [Variáveis de Ambiente](getting-started/environment-variables.md)
 - **Entender a arquitetura:** [Visão Geral da Arquitetura](architecture/overview.md)
+- **Guias de engenharia:** [Desenvolvimento](guides/development.md) | [Testes](guides/testing.md) | [Segurança](guides/security.md) | [Contribuição](guides/contributing.md)
 - **Acompanhar o roadmap:** [Planos de Implementação](plans/README.md)

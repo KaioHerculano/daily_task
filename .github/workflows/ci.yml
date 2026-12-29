@@ -69,3 +69,6 @@ jobs:
 
       - name: Rodar Testes e Coverage
         run: make test-coverage
+
+      - name: Validar Documentação (MkDocs)
+        run: make docs-build
