@@ -35,8 +35,8 @@ Aplicar a identidade visual da landing page (`matte dark navy` com destaque em a
 - [x] Alinhar `accounts/templates/profile.html` aos tokens `--dt-*` e à tipografia unificada.
 
 ### PR 3: Telas Internas (Dashboard, Resumo Semanal e Concluídos)
-- [ ] Alinhar `app/templates/home.html`, `app/templates/weekly_review.html` e `app/templates/completed_studies.html` aos tokens `--dt-*` e aplicar `dt-mono` nos KPIs, horas e contadores.
-- [ ] Validar `make lint`, `make docs-build` e suíte completa de testes, movendo o Plano 09 para `docs/plans/completed/`.
+- [x] Alinhar `app/templates/home.html`, `app/templates/weekly_review.html` e `app/templates/completed_studies.html` aos tokens `--dt-*` e aplicar `dt-mono` nos KPIs, horas e contadores.
+- [x] Validar `make lint`, `make docs-build` e suíte completa de testes, movendo o Plano 09 para `docs/plans/completed/`.
 
 ---
 
