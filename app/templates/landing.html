@@ -599,23 +599,80 @@
 
     .footer-strip {
       border-top: 1px solid var(--border);
-      padding: 36px 0 44px;
+      padding: 48px 0 28px;
       background: var(--surface-soft);
     }
 
-    .footer-inner {
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 32px;
+    }
+
+    .footer-desc {
+      margin: 12px 0 16px;
+      max-width: 360px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stack-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    .footer-col-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      margin: 0 0 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    .stack-line {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 6px;
+    .footer-bottom a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .footer-bottom a:hover {
+      text-decoration: underline;
     }
 
     .mobile-toggle {
@@ -670,7 +727,8 @@
       .kpi-grid,
       .showcase-split,
       .bento-grid,
-      .steps-grid {
+      .steps-grid,
+      .footer-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -1036,21 +1094,52 @@
   </main>
 
   <footer id="arquitetura" class="footer-strip">
-    <div class="container footer-inner">
-      <div>
-        <div class="stack-line">Python · Django · PostgreSQL · Redis · Celery · OpenRouter · WeasyPrint · MkDocs · Open Source</div>
-        <div style="font-size: 0.84rem; color: var(--muted);">
-          Daily Task — Projeto open source para gestão de estudos, desenvolvido por
-          <a href="https://kaioherculano.github.io/" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600;">Kaio Herculano</a>.
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="{% url 'landing' %}" class="brand">
+            <span class="brand-icon"><i class="bi bi-graph-up-arrow"></i></span>
+            <span>Daily Task</span>
+          </a>
+          <p class="footer-desc">
+            Plataforma open source para organização de estudos, controle de tempo líquido e geração de relatórios semanais.
+          </p>
+          <div class="footer-stack">
+            <span class="stack-badge">Django</span>
+            <span class="stack-badge">PostgreSQL</span>
+            <span class="stack-badge">Redis</span>
+            <span class="stack-badge">Celery</span>
+            <span class="stack-badge">OpenRouter</span>
+            <span class="stack-badge">WeasyPrint</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Produto</h3>
+          <div class="footer-links">
+            <a href="#recursos">Recursos</a>
+            <a href="#como-funciona">Como funciona</a>
+            <a href="{% url 'login' %}">Entrar</a>
+            <a href="{% url 'register' %}">Criar conta</a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Projeto</h3>
+          <div class="footer-links">
+            <a href="https://github.com/KaioHerculano/daily_task" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://kaioherculano.github.io/daily_task/" target="_blank" rel="noopener">Documentação</a>
+            <a href="https://kaioherculano.github.io/" target="_blank" rel="noopener">Portfólio</a>
+          </div>
         </div>
       </div>
 
-      <div class="nav-actions">
-        <a href="https://github.com/KaioHerculano/daily_task" target="_blank" rel="noopener" class="btn btn-outline">
-          <i class="bi bi-github"></i>
-          <span>Explorar o código</span>
-        </a>
-        <a href="{% url 'register' %}" class="btn btn-primary">Criar conta gratuita</a>
+      <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} Daily Task · Open Source</span>
+        <span>
+          Desenvolvido por
+          <a href="https://kaioherculano.github.io/" target="_blank" rel="noopener">Kaio Herculano</a>
+        </span>
       </div>
     </div>
   </footer>
