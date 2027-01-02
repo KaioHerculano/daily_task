@@ -47,6 +47,7 @@ nav:
       - Modelo de Dados: architecture/data-model.md
       - Tarefas Assíncronas (Celery): architecture/async-jobs.md
       - Integração com IA: architecture/ai-integration.md
+      - ADR 0001 - CSS do Dashboard sem Build Tailwind: adr/0001-dashboard-css-without-tailwind-build.md
   - Guias:
       - Desenvolvimento: guides/development.md
       - Testes: guides/testing.md
@@ -65,3 +66,4 @@ nav:
           - Plano 07 - Refinamento de Layout do Dashboard: plans/completed/07-dashboard-layout-refinement.md
           - Plano 08 - Landing Page de Portfólio: plans/completed/08-portfolio-landing-page.md
           - Plano 09 - Unificação do Design System: plans/completed/09-design-system-unification.md
+          - Plano 10 - Responsividade Mobile do Dashboard e Plano Semanal: plans/completed/10-mobile-dashboard-and-weekly-plan-layout.md
