@@ -63,3 +63,19 @@ class DashboardCSSContractTest(TestCase):
 
         missing = find_undefined_utility_classes(html, css)
         self.assertEqual(missing, set())
+
+    def test_base_template_contains_horizontal_overflow_clip(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode("utf-8")
+        self.assertIn("overflow-x: clip;", html)
+        self.assertIn("max-width: 100%;", html)
+
+    def test_dashboard_css_prevents_mobile_horizontal_bleed(self):
+        css_path = Path(settings.BASE_DIR) / "task/static/task/css/dashboard.css"
+        css = css_path.read_text(encoding="utf-8")
+        self.assertIn("overflow-x: clip;", css)
+        self.assertIn("@media (max-width: 767.98px)", css)
+        self.assertIn("margin-left: 0;", css)
+        self.assertIn("margin-right: 0;", css)
+
