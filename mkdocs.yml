@@ -47,6 +47,7 @@ nav:
       - Modelo de Dados: architecture/data-model.md
       - Tarefas Assíncronas (Celery): architecture/async-jobs.md
       - Integração com IA: architecture/ai-integration.md
+      - ADR 0001 - CSS do Dashboard sem Build Tailwind: adr/0001-dashboard-css-without-tailwind-build.md
   - Guias:
       - Desenvolvimento: guides/development.md
       - Testes: guides/testing.md
@@ -54,6 +55,8 @@ nav:
       - Contribuição: guides/contributing.md
   - Planos:
       - Índice de Planos: plans/README.md
+      - Em Andamento:
+          - Plano 10 - Responsividade Mobile do Dashboard e Plano Semanal: plans/in_progress/10-mobile-dashboard-and-weekly-plan-layout.md
       - Concluídos:
           - Plano 01 - Planejador Semanal (Weekly Notes): plans/completed/01-weekly-planner.md
           - Plano 02 - Hardening de Segurança e Validação: plans/completed/02-security-hardening-and-input-validation.md

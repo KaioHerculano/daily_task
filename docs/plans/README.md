@@ -29,7 +29,7 @@ Nenhum plano no backlog no momento.
 
 ### Em Andamento (`in_progress`)
 
-Nenhum plano em andamento no momento.
+- `10-mobile-dashboard-and-weekly-plan-layout.md` - Correcao de overflow horizontal no mobile, extracao de `dashboard.css`, modularizacao do card de Plano Semanal e criacao do `GLOSSARY.md` + ADR 0001.
 
 ### Concluidos (`completed`)
 
