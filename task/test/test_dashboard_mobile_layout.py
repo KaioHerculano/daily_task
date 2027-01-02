@@ -79,3 +79,26 @@ class DashboardCSSContractTest(TestCase):
         self.assertIn("margin-left: 0;", css)
         self.assertIn("margin-right: 0;", css)
 
+    def test_weekly_plan_card_uses_partial_and_mobile_scrollable_day_strip(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "components/_weekly_plan_card.html")
+
+        html = response.content.decode("utf-8")
+        self.assertIn("weekly-day-tabs", html)
+        self.assertIn("weekly-day-tab", html)
+        self.assertIn('data-day="', html)
+        self.assertIn("weekly-day-header", html)
+        self.assertIn("weekly-plan-progress-bar", html)
+        self.assertIn("scrollSelectedDayIntoView", html)
+
+    def test_dashboard_css_defines_mobile_weekly_plan_strip_rules(self):
+        css_path = Path(settings.BASE_DIR) / "task/static/task/css/dashboard.css"
+        css = css_path.read_text(encoding="utf-8")
+        self.assertIn(".weekly-day-tabs", css)
+        self.assertIn("scroll-snap-type: x proximity;", css)
+        self.assertIn("white-space: nowrap;", css)
+        self.assertIn("scroll-snap-align: center;", css)
+        self.assertIn(".weekly-day-header", css)
+
+

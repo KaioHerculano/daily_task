@@ -279,6 +279,7 @@
 }
 
 @media (min-width: 640px) {
+  .sm\:tw-p-6 { padding: 1.5rem; }
   .sm\:tw-px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
   .sm\:tw-w-auto { width: auto; }
   .sm\:tw-flex-row { flex-direction: row; }
@@ -316,8 +317,24 @@
   text-decoration: line-through;
   color: var(--dt-text-muted) !important;
 }
+.weekly-day-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.weekly-day-tabs::-webkit-scrollbar {
+  display: none;
+}
 .weekly-day-tab {
+  white-space: nowrap;
+  flex-shrink: 0;
+  scroll-snap-align: center;
   transition: all 0.15s ease;
+}
+.weekly-day-header {
+  min-width: 0;
 }
 .weekly-plan-item {
   transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
