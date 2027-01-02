@@ -29,7 +29,7 @@ Nenhum plano no backlog no momento.
 
 ### Em Andamento (`in_progress`)
 
-- `10-mobile-dashboard-and-weekly-plan-layout.md` - Correcao de overflow horizontal no mobile, extracao de `dashboard.css`, modularizacao do card de Plano Semanal e criacao do `GLOSSARY.md` + ADR 0001.
+Nenhum plano em andamento no momento.
 
 ### Concluidos (`completed`)
 
@@ -43,3 +43,4 @@ Nenhum plano no backlog no momento.
 - `07-dashboard-layout-refinement.md` - Reorganizacao do layout do dashboard movendo `Tópicos para revisar` e `Calendário` lado a lado abaixo de `Tendência mensal`.
 - `08-portfolio-landing-page.md` - Landing page interativa na rota `/` para visitantes deslogados com redirecionamento autenticado para `/dashboard/`.
 - `09-design-system-unification.md` - Unificação do design system da landing page para toda a aplicação (base, navbar, autenticação, perfil e telas internas) mantendo modos Claro e Escuro.
+- `10-mobile-dashboard-and-weekly-plan-layout.md` - Correção de overflow horizontal no mobile, extração de `dashboard.css`, modularização do card de Plano Semanal e criação do `GLOSSARY.md` + ADR 0001.

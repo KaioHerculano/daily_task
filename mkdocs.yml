@@ -55,8 +55,6 @@ nav:
       - Contribuição: guides/contributing.md
   - Planos:
       - Índice de Planos: plans/README.md
-      - Em Andamento:
-          - Plano 10 - Responsividade Mobile do Dashboard e Plano Semanal: plans/in_progress/10-mobile-dashboard-and-weekly-plan-layout.md
       - Concluídos:
           - Plano 01 - Planejador Semanal (Weekly Notes): plans/completed/01-weekly-planner.md
           - Plano 02 - Hardening de Segurança e Validação: plans/completed/02-security-hardening-and-input-validation.md
@@ -68,3 +66,4 @@ nav:
           - Plano 07 - Refinamento de Layout do Dashboard: plans/completed/07-dashboard-layout-refinement.md
           - Plano 08 - Landing Page de Portfólio: plans/completed/08-portfolio-landing-page.md
           - Plano 09 - Unificação do Design System: plans/completed/09-design-system-unification.md
+          - Plano 10 - Responsividade Mobile do Dashboard e Plano Semanal: plans/completed/10-mobile-dashboard-and-weekly-plan-layout.md

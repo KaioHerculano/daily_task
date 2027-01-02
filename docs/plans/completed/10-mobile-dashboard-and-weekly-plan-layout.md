@@ -17,8 +17,8 @@ No mobile (`360px` a `430px`), o Dashboard apresentava dois problemas visuais in
 ## Checklist de Execução
 
 - [x] Atualizar `master` local e criar branch `fix/mobile-dashboard-weekly-plan`.
-- [ ] Criar `GLOSSARY.md`, `docs/adr/0001-dashboard-css-without-tailwind-build.md` e registrar o Plano 10 em `mkdocs.yml` e `docs/plans/README.md`.
-- [ ] Slice TDD 1: módulo `task/services/css_audit.py` + `task/static/task/css/dashboard.css` com todas as classes `tw-*` definidas e validadas por teste.
-- [ ] Slice TDD 2: contenção global de `overflow-x: clip` em `base.html` e ajuste mobile de `.study-dashboard`.
-- [ ] Slice TDD 3: extração de `app/templates/components/_weekly_plan_card.html` com faixa horizontal rolável, auto-scroll no dia atual e cabeçalho diário responsivo.
-- [ ] Rodar `make lint`, `poetry run python manage.py test` e `make docs-build`, mover plano para `completed/`.
+- [x] Criar `GLOSSARY.md`, `docs/adr/0001-dashboard-css-without-tailwind-build.md` e registrar o Plano 10 em `mkdocs.yml` e `docs/plans/README.md`.
+- [x] Slice TDD 1: módulo `task/services/css_audit.py` + `task/static/task/css/dashboard.css` com todas as classes `tw-*` definidas e validadas por teste.
+- [x] Slice TDD 2: contenção global de `overflow-x: clip` em `base.html` e ajuste mobile de `.study-dashboard`.
+- [x] Slice TDD 3: extração de `app/templates/components/_weekly_plan_card.html` com faixa horizontal rolável, auto-scroll no dia atual e cabeçalho diário responsivo.
+- [x] Rodar `make lint`, `poetry run python manage.py test` e `make docs-build`, mover plano para `completed/`.
