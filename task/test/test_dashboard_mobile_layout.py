@@ -100,5 +100,3 @@ class DashboardCSSContractTest(TestCase):
         self.assertIn("white-space: nowrap;", css)
         self.assertIn("scroll-snap-align: center;", css)
         self.assertIn(".weekly-day-header", css)
-
-
